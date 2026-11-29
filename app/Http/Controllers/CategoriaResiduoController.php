@@ -20,6 +20,7 @@ class CategoriaResiduoController extends Controller
         $categorias = CategoriaResiduo::query()
             ->where('activo', true)
             ->with(['articulos' => fn ($query) => $query->orderBy('nombre')])
+            ->with(['puntosRecepcion' => fn ($query) => $query->where('activo', true)->orderBy('nombre')])
             ->orderBy('nombre')
             ->get();
 
