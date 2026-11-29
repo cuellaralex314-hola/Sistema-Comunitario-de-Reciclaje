@@ -5,6 +5,7 @@ use App\Http\Controllers\Admin\SolicitudController;
 use App\Http\Controllers\Admin\UsuarioController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegistroController;
+use App\Http\Controllers\CategoriaResiduoController;
 use App\Http\Controllers\Recolector\RetiroController;
 use Illuminate\Support\Facades\Route;
 
@@ -90,9 +91,7 @@ Route::middleware(['auth', 'rol:recolector'])->prefix('recolector')->name('recol
     Route::patch('/retiros/{solicitud}/completar', [RetiroController::class, 'completar'])->name('retiros.completar');
 });
 
-Route::get('/categorias', function () {
-    return view('categories.index');
-})->name('categories.index');
+Route::get('/categorias', [CategoriaResiduoController::class, 'index'])->name('categories.index');
 
 Route::get('/puntos-verdes', function () {
     return view('puntos-verdes.index');
