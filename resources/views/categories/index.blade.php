@@ -169,6 +169,7 @@
 </div>
 @endsection
 
+@push('scripts')
 <script>
 document.addEventListener('DOMContentLoaded', () => {
     const form = document.getElementById('form-buscar-categoria');
@@ -209,3 +210,4 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 });
 </script>
+@endpush
