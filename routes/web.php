@@ -30,6 +30,7 @@ Route::get('/vecino', function () {
 
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [LoginController::class, 'destroy'])->name('logout');
+
     Route::get('/vecino', function () {
         return view('vecino.inicio');
     })->name('vecino.inicio');
@@ -97,6 +98,8 @@ Route::get('/categorias', function () {
 Route::get('/puntos-verdes', function () {
     return view('puntos-verdes.index');
 })->name('puntos-verdes.index');
+
+Route::redirect('/puntos-recepcion', '/puntos-verdes')->name('puntos.index');
 
 Route::middleware(['auth', 'rol:admin'])->group(function () {
     Route::get('/estadisticas', function () {
