@@ -26,7 +26,7 @@
         ],
     ]);
 
-    $noLeidasCount = $notificacionesLista->where('leida', false)->count();
+    $noLeidasCount ??= $notificacionesLista->where('leida', false)->count();
 @endphp
 
 <div class="relative" id="campana-notificaciones-wrapper">
@@ -66,9 +66,18 @@
                 @endif
             </div>
 
-            <span class="text-xs font-medium text-gray-400">
-                Actualizadas
-            </span>
+            @if (auth()->check() && $noLeidasCount > 0)
+                <form method="POST" action="{{ route('notificaciones.leer-todas') }}">
+                    @csrf
+                    <button type="submit" class="text-xs font-medium text-emerald-700 hover:underline focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                        Marcar todas como leídas
+                    </button>
+                </form>
+            @else
+                <span class="text-xs font-medium text-gray-400">
+                    Actualizadas
+                </span>
+            @endif
         </div>
 
         <div class="max-h-80 divide-y divide-gray-100 overflow-y-auto">
