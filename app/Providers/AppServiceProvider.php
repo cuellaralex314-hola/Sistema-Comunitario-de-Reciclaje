@@ -6,6 +6,8 @@ use App\Models\User;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
+use App\View\Composers\CampanaNotificacionesComposer;
+use Illuminate\Support\Facades\View;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -30,7 +32,9 @@ class AppServiceProvider extends ServiceProvider
         Gate::before(function (User $user, string $ability) {
             return $user->tienePermiso($ability) ? true : null;
         });
-
+        // Notificaciones (REC-47): la campana del encabezado recibe las
+        // notificaciones reales del usuario en lugar de sus datos de ejemplo.
+        View::composer('partials.notificaciones-campana', CampanaNotificacionesComposer::class);
         // Despliegue (T21): en producción todos los enlaces usan https://.
         if ($this->app->environment('production')) {
             URL::forceScheme('https');
