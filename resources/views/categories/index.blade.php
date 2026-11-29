@@ -50,6 +50,21 @@
                         @endforeach
                     </ul>
                 @endif
+
+                @if ($categoria->puntosRecepcion->isNotEmpty())
+                    <div class="space-y-2">
+                        <h4 class="text-sm font-semibold text-gray-800">Puntos de recepción</h4>
+                        @foreach ($categoria->puntosRecepcion as $punto)
+                            <div class="text-sm text-gray-600">
+                                <p class="font-medium text-gray-800">{{ $punto->nombre }}</p>
+                                <p>{{ $punto->direccion }}</p>
+                                @if ($punto->horario)
+                                    <p>{{ $punto->horario }}</p>
+                                @endif
+                            </div>
+                        @endforeach
+                    </div>
+                @endif
             </article>
         @endforeach
     </div>
