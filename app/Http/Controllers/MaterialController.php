@@ -10,19 +10,30 @@ use App\Models\Material;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class MaterialController extends Controller
 {
     public function index(Request $request): View
     {
-        $materiales = $request->user()
+        $validated = $request->validate([
+            'estado' => ['nullable', Rule::in(['disponible', 'reservado', 'retirado'])],
+        ]);
+        $estado = $validated['estado'] ?? '';
+
+        $query = $request->user()
             ->materiales()
             ->with('categoria')
-            ->latest()
-            ->paginate(15);
+            ->latest();
 
-        return view('publications.index', compact('materiales'));
+        if ($estado !== '') {
+            $query->where('estado', $estado);
+        }
+
+        $publicaciones = $query->paginate(15)->withQueryString();
+
+        return view('publications.index', compact('publicaciones', 'estado'));
     }
 
     public function create(): View
