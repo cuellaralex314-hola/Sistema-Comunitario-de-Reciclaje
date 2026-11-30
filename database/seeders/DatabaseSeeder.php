@@ -19,6 +19,9 @@ class DatabaseSeeder extends Seeder
             RolSeeder::class,
             PermisoSeeder::class,
             BarrioSeeder::class,
+            CategoriaResiduoSeeder::class,
+            ArticuloResiduoSeeder::class,
+            PuntoRecepcionSeeder::class,
             UserSeeder::class,
         ]);
     }
