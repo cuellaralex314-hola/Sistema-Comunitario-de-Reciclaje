@@ -26,14 +26,42 @@
         </a>
     </div>
 
-    @if ($materiales->isEmpty())
+    <form method="GET" action="{{ route('publications.index') }}"
+        class="flex flex-col gap-3 rounded-xl border border-gray-200 bg-white p-4 sm:flex-row sm:items-end">
+        <div>
+            <label for="estado" class="block text-sm font-medium text-gray-700">Filtrar por estado</label>
+            <select id="estado" name="estado"
+                class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-green-500 focus:ring-green-500">
+                <option value="" @selected($estado === '')>Todos los estados</option>
+                <option value="disponible" @selected($estado === 'disponible')>Disponibles</option>
+                <option value="reservado" @selected($estado === 'reservado')>Reservadas</option>
+                <option value="retirado" @selected($estado === 'retirado')>Retiradas</option>
+            </select>
+        </div>
+        <button type="submit"
+            class="rounded-lg bg-green-600 px-4 py-2 text-sm font-semibold text-white hover:bg-green-700">
+            Filtrar
+        </button>
+        @if ($estado !== '')
+            <a href="{{ route('publications.index') }}"
+                class="text-sm font-medium text-green-700 underline hover:text-green-800">
+                Limpiar filtro
+            </a>
+        @endif
+    </form>
+
+    @if ($publicaciones->isEmpty() && $estado !== '')
+        <p class="rounded-xl border border-gray-200 bg-white p-6 text-center text-gray-700">
+            No tenés publicaciones con el estado seleccionado.
+        </p>
+    @elseif ($publicaciones->isEmpty())
         <div class="rounded-xl border border-gray-200 bg-white p-10 text-center shadow-sm">
             <h2 class="font-semibold text-gray-900">No tenés publicaciones</h2>
             <p class="mt-1 text-sm text-gray-600">Publicá un material para que puedan coordinar su retiro.</p>
         </div>
     @else
         <div class="space-y-4">
-            @foreach ($materiales as $material)
+            @foreach ($publicaciones as $material)
                 <article class="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
                     <div class="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
                         <div class="space-y-2">
@@ -74,7 +102,7 @@
             @endforeach
         </div>
 
-        {{ $materiales->links() }}
+        {{ $publicaciones->links() }}
     @endif
 </div>
 @endsection
