@@ -5,8 +5,10 @@ use App\Http\Controllers\Admin\SolicitudController;
 use App\Http\Controllers\Admin\UsuarioController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegistroController;
+use App\Http\Controllers\CategoriaResiduoController;
 use App\Http\Controllers\Recolector\RetiroController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\NotificacionController;
 
 Route::get('/', function () {
     return view('home');
@@ -29,6 +31,9 @@ Route::get('/vecino', function () {
 })->name('vecino.inicio');
 
 Route::middleware('auth')->group(function () {
+        // Notificaciones (REC-47): cada usuario solo abre las suyas.
+    Route::get('/notificaciones/{id}/abrir', [NotificacionController::class, 'abrir'])->name('notificaciones.abrir');
+    Route::post('/notificaciones/leer-todas', [NotificacionController::class, 'leerTodas'])->name('notificaciones.leer-todas');
     Route::post('/logout', [LoginController::class, 'destroy'])->name('logout');
 
     Route::get('/vecino', function () {
@@ -91,9 +96,7 @@ Route::middleware(['auth', 'rol:recolector'])->prefix('recolector')->name('recol
     Route::patch('/retiros/{solicitud}/completar', [RetiroController::class, 'completar'])->name('retiros.completar');
 });
 
-Route::get('/categorias', function () {
-    return view('categories.index');
-})->name('categories.index');
+Route::get('/categorias', [CategoriaResiduoController::class, 'index'])->name('categories.index');
 
 Route::get('/puntos-verdes', function () {
     return view('puntos-verdes.index');
