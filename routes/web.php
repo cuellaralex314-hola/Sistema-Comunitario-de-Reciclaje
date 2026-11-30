@@ -9,6 +9,7 @@ use App\Http\Controllers\CategoriaResiduoController;
 use App\Http\Controllers\Recolector\RetiroController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\NotificacionController;
+use App\Http\Controllers\Admin\EstadisticaController;
 
 Route::get('/', function () {
     return view('home');
@@ -22,9 +23,7 @@ Route::middleware('guest')->group(function () {
     Route::post('/login', [LoginController::class, 'store'])->name('login.store');
 });
 
-Route::get('/estadisticas', function () {
-    return view('admin.estadisticas');
-})->name('estadisticas');
+Route::redirect('/estadisticas', '/admin/estadisticas')->name('estadisticas');
 
 Route::get('/vecino', function () {
     return view('vecino.inicio');
@@ -75,6 +74,10 @@ Route::middleware('auth')->group(function () {
 Route::middleware(['auth', 'rol:admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/', PanelController::class)->name('panel');
 
+    Route::get('/estadisticas', EstadisticaController::class)
+        ->name('estadisticas')
+        ->middleware('can:estadisticas.ver');
+
     Route::middleware('can:usuarios.gestionar')->prefix('usuarios')->name('usuarios.')->group(function () {
         Route::get('/', [UsuarioController::class, 'index'])->name('index');
         Route::patch('/{usuario}/rol', [UsuarioController::class, 'actualizarRol'])->name('rol');
@@ -103,13 +106,3 @@ Route::get('/puntos-verdes', function () {
 })->name('puntos-verdes.index');
 
 Route::redirect('/puntos-recepcion', '/puntos-verdes')->name('puntos.index');
-
-Route::middleware(['auth', 'rol:admin'])->group(function () {
-    Route::get('/estadisticas', function () {
-        return view('admin.estadisticas');
-    })->name('estadisticas');
-
-    Route::get('/admin/estadisticas', function () {
-        return view('admin.estadisticas');
-    })->name('admin.estadisticas');
-});
