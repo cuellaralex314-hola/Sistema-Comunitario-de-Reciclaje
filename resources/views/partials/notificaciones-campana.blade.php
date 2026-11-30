@@ -1,32 +1,51 @@
 @php
-    $notificacionesLista = $notificaciones ?? collect([
-        (object) [
-            'id' => 1,
-            'titulo' => 'Recolector asignado a SOL-0101',
-            'detalle' => 'Carlos Gómez fue asignado para el turno de 13:00 a 17:00.',
-            'hace' => 'Hace 10 min',
-            'leida' => false,
-            'url' => route('home'),
-        ],
-        (object) [
-            'id' => 2,
-            'titulo' => 'Nueva solicitud pendiente (SOL-0104)',
-            'detalle' => 'Barrio San Martín · Plástico, Papel/cartón y Vidrio.',
-            'hace' => 'Hace 35 min',
-            'leida' => false,
-            'url' => route('admin.panel'),
-        ],
-        (object) [
-            'id' => 3,
-            'titulo' => 'Retiro completado (SOL-0096)',
-            'detalle' => 'Se finalizó la recolección en Rivadavia 620.',
-            'hace' => 'Ayer',
-            'leida' => true,
-            'url' => route('recolector.retiros.index'),
-        ],
-    ]);
+    $rolUsuario = auth()->user()?->rol ?? 'vecino';
 
-    $noLeidasCount ??= $notificacionesLista->where('leida', false)->count();
+    $notificacionesLista = collect($notificaciones ?? $notificacionesLista ?? match ($rolUsuario) {
+        'admin' => [
+            (object) [
+                'titulo' => 'Nueva solicitud pendiente (SOL-0104)',
+                'detalle' => 'Barrio San Martín · Plástico, Papel/cartón y Vidrio.',
+                'hace' => 'Hace 35 min',
+                'leida' => false,
+                'url' => '#',
+            ],
+            (object) [
+                'titulo' => 'Solicitud cancelada (SOL-0099)',
+                'detalle' => 'El vecino canceló el retiro programado.',
+                'hace' => 'Hace 2 h',
+                'leida' => true,
+                'url' => '#',
+            ],
+        ],
+        'recolector' => [
+            (object) [
+                'titulo' => 'Nuevo retiro asignado (SOL-0101)',
+                'detalle' => 'Av. 25 de Mayo 1200 · Turno de 13:00 a 17:00.',
+                'hace' => 'Hace 10 min',
+                'leida' => false,
+                'url' => '#',
+            ],
+        ],
+        default => [
+            (object) [
+                'titulo' => 'Recolector asignado a SOL-0101',
+                'detalle' => 'Carlos Gómez fue asignado para el turno de 13:00 a 17:00.',
+                'hace' => 'Hace 10 min',
+                'leida' => false,
+                'url' => '#',
+            ],
+            (object) [
+                'titulo' => 'Retiro completado (SOL-0096)',
+                'detalle' => 'Se finalizó la recolección en Rivadavia 620.',
+                'hace' => 'Ayer',
+                'leida' => true,
+                'url' => '#',
+            ],
+        ],
+    });
+
+    $noLeidasCount = $noLeidasCount ?? $notificacionesLista->where('leida', false)->count();
 @endphp
 
 <div class="relative" id="campana-notificaciones-wrapper">
