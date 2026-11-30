@@ -4,7 +4,8 @@
 
 @section('content')
 @php
-    $categorias = [
+    $categoriasDesdeControlador = isset($categorias) ? $categorias : null;
+    $categoriasDemostrativas = [
         [
             'icono' => '♻️',
             'icono_bg' => 'bg-yellow-100 text-yellow-700',
@@ -126,6 +127,10 @@
             'condicion' => 'En su envase original, sin tirar por el desagüe ni mezclar con residuos comunes.',
         ],
     ];
+
+    $usaDatosPersistidos = $categoriasDesdeControlador !== null;
+    $categorias = $categoriasDesdeControlador ?? collect($categoriasDemostrativas);
+    $terminoBusqueda = $search ?? '';
 @endphp
 
 <div class="space-y-8">
@@ -139,7 +144,7 @@
                 type="text"
                 name="search"
                 placeholder="Buscar material (ej. botellas, cartón, pilas)..."
-                value="{{ request('search') }}"
+                value="{{ $terminoBusqueda }}"
                 class="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500"
             >
             <button type="submit" class="bg-green-600 hover:bg-green-700 text-white font-medium px-6 py-2 rounded-lg transition">
@@ -148,28 +153,84 @@
         </form>
     </div>
 
+    @if ($usaDatosPersistidos && $terminoBusqueda !== '' && $categorias->isEmpty())
+        <p role="status" class="text-center text-gray-600">
+            No se encontraron categorías ni artículos para «{{ $terminoBusqueda }}».
+        </p>
+    @endif
+
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         @foreach ($categorias as $categoria)
-            <div class="tarjeta-categoria bg-white rounded-lg shadow-sm border border-gray-100 p-6 space-y-3">
-                <div class="w-12 h-12 {{ $categoria['icono_bg'] }} rounded-lg flex items-center justify-center font-bold text-xl">
-                    {{ $categoria['icono'] }}
-                </div>
-                <h3 class="text-xl font-semibold text-gray-800">{{ $categoria['nombre'] }}</h3>
-                <p class="text-sm text-gray-600">{{ $categoria['descripcion'] }}</p>
-                <div class="{{ $categoria['cond_bg'] }} p-3 rounded-md text-xs">
-                    <strong>Condición:</strong> {{ $categoria['condicion'] }}
-                </div>
-            </div>
+            @php
+                $esDemostrativa = is_array($categoria);
+                $nombre = $esDemostrativa ? $categoria['nombre'] : $categoria->nombre;
+                $descripcion = $esDemostrativa ? $categoria['descripcion'] : $categoria->descripcion;
+                $condicion = $esDemostrativa ? $categoria['condicion'] : $categoria->instrucciones_preparacion;
+                $articulos = $esDemostrativa ? collect() : $categoria->articulos;
+                $puntosRecepcion = $esDemostrativa ? collect() : $categoria->puntosRecepcion;
+            @endphp
+
+            <article class="tarjeta-categoria bg-white rounded-lg shadow-sm border border-gray-100 p-6 space-y-3">
+                @if ($esDemostrativa)
+                    <div class="w-12 h-12 {{ $categoria['icono_bg'] }} rounded-lg flex items-center justify-center font-bold text-xl">
+                        {{ $categoria['icono'] }}
+                    </div>
+                @else
+                    <div class="w-12 h-12 rounded-lg flex items-center justify-center font-bold text-xl text-white"
+                        style="background-color: {{ $categoria->color_hex }}">
+                        ♻️
+                    </div>
+                @endif
+
+                <h3 class="text-xl font-semibold text-gray-800">{{ $nombre }}</h3>
+
+                @if ($descripcion)
+                    <p class="text-sm text-gray-600">{{ $descripcion }}</p>
+                @endif
+
+                @if ($condicion)
+                    <div class="{{ $esDemostrativa ? $categoria['cond_bg'] : 'text-gray-800' }} p-3 rounded-md text-xs"
+                        @unless ($esDemostrativa) style="background-color: {{ $categoria->color_hex }}20" @endunless>
+                        <strong>Condición:</strong> {{ $condicion }}
+                    </div>
+                @endif
+
+                @if ($articulos->isNotEmpty())
+                    <ul class="list-disc pl-5 text-sm text-gray-700">
+                        @foreach ($articulos as $articulo)
+                            <li>{{ $articulo->nombre }}</li>
+                        @endforeach
+                    </ul>
+                @endif
+
+                @if ($puntosRecepcion->isNotEmpty())
+                    <div class="space-y-2">
+                        <h4 class="text-sm font-semibold text-gray-800">Puntos de recepción</h4>
+                        @foreach ($puntosRecepcion as $punto)
+                            <div class="text-sm text-gray-600">
+                                <p class="font-medium text-gray-800">{{ $punto->nombre }}</p>
+                                <p>{{ $punto->direccion }}</p>
+                                @if ($punto->horario)
+                                    <p>{{ $punto->horario }}</p>
+                                @endif
+                            </div>
+                        @endforeach
+                    </div>
+                @endif
+            </article>
         @endforeach
     </div>
 
-    <p id="sin-resultados-categoria" class="hidden text-center text-gray-500">
-        No se encontraron categorías que coincidan con tu búsqueda.
-    </p>
+    @unless ($usaDatosPersistidos)
+        <p id="sin-resultados-categoria" class="hidden text-center text-gray-500">
+            No se encontraron categorías que coincidan con tu búsqueda.
+        </p>
+    @endunless
 </div>
 @endsection
 
 @push('scripts')
+@unless ($usaDatosPersistidos)
 <script>
 document.addEventListener('DOMContentLoaded', () => {
     const form = document.getElementById('form-buscar-categoria');
@@ -210,4 +271,5 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 });
 </script>
+@endunless
 @endpush
