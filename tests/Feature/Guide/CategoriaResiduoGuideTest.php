@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Guide;
 
+use App\Models\CategoriaResiduo;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -67,6 +68,30 @@ class CategoriaResiduoGuideTest extends TestCase
         $this->get(route('categories.index', ['search' => 'residuo inexistente']))
             ->assertOk()
             ->assertSee('No se encontraron categorías ni artículos para «residuo inexistente».');
+    }
+
+    public function test_todas_las_categorias_tienen_descripcion_condicion_y_articulos(): void
+    {
+        $categorias = CategoriaResiduo::withCount('articulos')->get();
+        $respuesta = $this->get(route('categories.index'))->assertOk();
+
+        $this->assertCount(14, $categorias);
+
+        foreach ($categorias as $categoria) {
+            $this->assertNotEmpty($categoria->descripcion, $categoria->nombre);
+            $this->assertNotEmpty($categoria->instrucciones_preparacion, $categoria->nombre);
+            $this->assertGreaterThan(0, $categoria->articulos_count, $categoria->nombre);
+            $respuesta->assertSee($categoria->nombre);
+        }
+    }
+
+    public function test_avisa_cuando_la_guia_esta_vacia(): void
+    {
+        CategoriaResiduo::query()->update(['activo' => false]);
+
+        $this->get(route('categories.index'))
+            ->assertOk()
+            ->assertSee('Todavía no hay categorías cargadas en la guía.');
     }
 
     public function test_rechaza_terminos_de_busqueda_mayores_a_cien_caracteres(): void

@@ -11,30 +11,6 @@
     @endif
 </head>
 <body class="bg-gray-50 text-gray-900 min-h-screen">
-    @php
-        $kpis = $kpis ?? [
-            'total_solicitudes' => 48,
-            'completadas' => 34,
-            'kg_estimados' => 412.5,
-            'tasa_cumplimiento' => 70.8,
-        ];
-
-        $porMaterial = $porMaterial ?? [
-            'labels' => ['Plástico (PET)', 'Papel y cartón', 'Vidrio', 'Metales / latas', 'Electrónicos', 'Aceite usado'],
-            'valores' => [18, 14, 7, 5, 2, 2],
-        ];
-
-        $porEstado = $porEstado ?? [
-            'labels' => ['Completadas', 'En camino', 'Asignadas', 'Pendientes', 'Canceladas'],
-            'valores' => [34, 3, 4, 5, 2],
-        ];
-
-        $evolucionMensual = $evolucionMensual ?? [
-            'labels' => ['Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov'],
-            'valores' => [4, 7, 9, 11, 14, 19],
-        ];
-    @endphp
-
     <header class="bg-white border-b border-gray-200">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
             <a href="{{ url('/') }}" class="text-lg font-bold text-emerald-600">
@@ -65,6 +41,26 @@
             </p>
         </div>
 
+        {{-- Filtro por período --}}
+        <form method="GET" action="{{ route('admin.estadisticas') }}" class="mb-8 flex flex-wrap items-end gap-4 bg-white rounded-2xl border border-gray-200 p-5 shadow-sm">
+            <div>
+                <label for="desde" class="block text-xs font-medium text-gray-600 mb-1">Desde</label>
+                <input type="date" id="desde" name="desde" value="{{ old('desde', $filtros['desde']) }}" class="rounded-lg border border-gray-300 px-3 py-2 text-sm">
+                @error('desde')
+                    <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
+                @enderror
+            </div>
+            <div>
+                <label for="hasta" class="block text-xs font-medium text-gray-600 mb-1">Hasta</label>
+                <input type="date" id="hasta" name="hasta" value="{{ old('hasta', $filtros['hasta']) }}" class="rounded-lg border border-gray-300 px-3 py-2 text-sm">
+                @error('hasta')
+                    <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
+                @enderror
+            </div>
+            <button type="submit" class="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-700 transition">Filtrar</button>
+            <a href="{{ route('admin.estadisticas') }}" class="px-2 py-2 text-sm font-medium text-gray-600 hover:text-emerald-600 transition">Limpiar</a>
+        </form>
+
         {{-- Tarjetas KPI superiores --}}
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-8">
             <div class="bg-white rounded-2xl border border-gray-200 p-5 shadow-sm">
@@ -80,9 +76,9 @@
             </div>
 
             <div class="bg-white rounded-2xl border border-gray-200 p-5 shadow-sm">
-                <p class="text-xs font-medium uppercase tracking-wider text-gray-500">Material Recuperado (Est.)</p>
-                <p class="mt-2 text-3xl font-bold text-blue-600">{{ number_format($kpis['kg_estimados'], 1, ',', '.') }} kg</p>
-                <p class="mt-1 text-xs text-gray-500">Suma según volumen declarado</p>
+                <p class="text-xs font-medium uppercase tracking-wider text-gray-500">Material Recuperado</p>
+                <p class="mt-2 text-3xl font-bold text-blue-600">{{ number_format($kpis['kg_reciclados'], 1, ',', '.') }} kg</p>
+                <p class="mt-1 text-xs text-gray-500">Suma del peso real retirado</p>
             </div>
 
             <div class="bg-white rounded-2xl border border-gray-200 p-5 shadow-sm">
@@ -94,16 +90,16 @@
 
         {{-- Fila principal de gráficos (Barras + Dona) --}}
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
-            {{-- Gráfico 1: Solicitudes por Material Reciclable --}}
+            {{-- Gráfico 1: Kilos por categoría --}}
             <div class="lg:col-span-2 bg-white rounded-2xl border border-gray-200 p-6 shadow-sm">
                 <div class="flex items-center justify-between mb-4">
                     <div>
-                        <h2 class="text-base font-semibold text-gray-900">Solicitudes por Tipo de Material</h2>
-                        <p class="text-xs text-gray-500">Cantidad de retiros solicitados por categoría reciclable</p>
+                        <h2 class="text-base font-semibold text-gray-900">Kilos Reciclados por Categoría</h2>
+                        <p class="text-xs text-gray-500">Peso real de los retiros completados, en kg</p>
                     </div>
                 </div>
                 <div class="relative h-72">
-                    <canvas id="chartMateriales" aria-label="Gráfico de barras de solicitudes por material reciclable" role="img"></canvas>
+                    <canvas id="chartMateriales" aria-label="Gráfico de barras de kilos reciclados por categoría" role="img"></canvas>
                 </div>
             </div>
 
@@ -123,7 +119,7 @@
         <div class="bg-white rounded-2xl border border-gray-200 p-6 shadow-sm">
             <div class="mb-4">
                 <h2 class="text-base font-semibold text-gray-900">Evolución Mensual de Retiros Completados</h2>
-                <p class="text-xs text-gray-500">Crecimiento de recolecciones exitosas en los últimos meses</p>
+                <p class="text-xs text-gray-500">Seis meses, hasta el fin del período elegido</p>
             </div>
             <div class="relative h-64">
                 <canvas id="chartEvolucion" aria-label="Gráfico de líneas de evolución mensual de retiros" role="img"></canvas>
@@ -144,7 +140,7 @@
             data: {
                 labels: datosMateriales.labels,
                 datasets: [{
-                    label: 'Solicitudes',
+                    label: 'Kilos reciclados',
                     data: datosMateriales.valores,
                     backgroundColor: [
                         '#10b981',
@@ -167,7 +163,6 @@
                 scales: {
                     y: {
                         beginAtZero: true,
-                        ticks: { precision: 0 },
                         grid: { color: '#f3f4f6' }
                     },
                     x: {
@@ -184,11 +179,12 @@
                 datasets: [{
                     data: datosEstados.valores,
                     backgroundColor: [
-                        '#10b981',
-                        '#6366f1',
-                        '#3b82f6',
-                        '#f59e0b',
-                        '#ef4444'
+                        // Mismo orden que EstadoSolicitud::cases()
+                        '#f59e0b', // Pendiente
+                        '#3b82f6', // En proceso
+                        '#10b981', // Completada
+                        '#9ca3af', // Cancelada
+                        '#ef4444'  // Rechazada
                     ],
                     borderWidth: 2,
                     borderColor: '#ffffff'
