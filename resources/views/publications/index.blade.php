@@ -8,6 +8,17 @@
         <div>
             <h1 class="text-2xl font-bold text-gray-900">Mis publicaciones</h1>
             <p class="mt-1 text-sm text-gray-600">Gestioná los materiales reciclables que publicaste.</p>
+            <h1 class="text-2xl sm:text-3xl font-bold text-gray-900">Publicaciones</h1>
+            <p class="text-gray-600 text-sm mt-1">Gestiona los materiales que has publicado para reciclar en BarrioVerde.</p>
+        </div>
+        <div class="mt-4 sm:mt-0">
+            <a href="{{ route('publications.create') }}" 
+                class="inline-flex items-center px-4 py-2 bg-green-600 border border-transparent rounded-lg text-sm font-semibold text-white hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 shadow-sm transition">
+                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+                </svg>
+                Nueva Publicación
+            </a>
         </div>
         <a href="{{ route('publications.create') }}"
             class="inline-flex items-center justify-center rounded-lg bg-green-600 px-4 py-2 text-sm font-semibold text-white hover:bg-green-700">

@@ -36,6 +36,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/notificaciones/{id}/abrir', [NotificacionController::class, 'abrir'])->name('notificaciones.abrir');
     Route::post('/notificaciones/leer-todas', [NotificacionController::class, 'leerTodas'])->name('notificaciones.leer-todas');
     Route::post('/logout', [LoginController::class, 'destroy'])->name('logout');
+
     Route::get('/vecino', function () {
         return view('vecino.inicio');
     })->name('vecino.inicio');
@@ -83,6 +84,8 @@ Route::get('/categorias', [CategoriaResiduoController::class, 'index'])->name('c
 Route::get('/puntos-verdes', function () {
     return view('puntos-verdes.index');
 })->name('puntos-verdes.index');
+
+Route::redirect('/puntos-recepcion', '/puntos-verdes')->name('puntos.index');
 
 Route::middleware(['auth', 'rol:admin'])->group(function () {
     Route::get('/estadisticas', function () {
