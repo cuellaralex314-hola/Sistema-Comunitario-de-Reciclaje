@@ -21,10 +21,11 @@
 
                     <a href="{{ route('categories.index') }}"
                         class="inline-flex items-center px-1 pt-1 border-b-2 border-transparent text-sm font-medium leading-5 text-gray-500 hover:text-gray-700 hover:border-gray-300">
-                        Guía de Categorías
+                        Guia de Categorias
                     </a>
 
-                    <a href="#"
+                    <a
+                        href="{{ Route::has('puntos.index') ? route('puntos.index') : url('/puntos-recepcion') }}"
                         class="inline-flex items-center px-1 pt-1 border-b-2 border-transparent text-sm font-medium leading-5 text-gray-500 hover:text-gray-700 hover:border-gray-300">
                         Puntos de Recepción
                     </a>
@@ -32,11 +33,11 @@
                     @auth
                         <a href="#"
                             class="inline-flex items-center px-1 pt-1 border-b-2 border-transparent text-sm font-medium leading-5 text-gray-500 hover:text-gray-700 hover:border-gray-300">
-                            Mis Publicaciones
+                            Publicaciones
                         </a>
                         <a href="#"
                             class="inline-flex items-center px-1 pt-1 border-b-2 border-transparent text-sm font-medium leading-5 text-gray-500 hover:text-gray-700 hover:border-gray-300">
-                            Mis Solicitudes
+                            Solicitudes
                         </a>
                         @can('usuarios.gestionar')
                             <a href="{{ route('admin.panel') }}"
@@ -64,7 +65,9 @@
                     <div class="space-x-4">
                         <a href="{{ route('login') }}" class="text-sm text-gray-700 hover:text-gray-900 font-medium">Iniciar sesión</a>
                         <a href="{{ route('register') }}"
-                            class="inline-flex items-center px-4 py-2 bg-green-600 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-green-700 focus:bg-green-700 active:bg-green-900 transition">Registrarse</a>
+                            class="inline-flex items-center px-4 py-2 bg-green-600 border border-transparent rounded-md font-semibold text-xs text-white tracking-widest hover:bg-green-700 focus:bg-green-700 active:bg-green-900 transition">
+                            Registrarse
+                        </a>
                     </div>
                 @endauth
             </div>
@@ -76,8 +79,9 @@
                         <path data-menu-icon="open" class="inline-flex"
                             stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                             d="M4 6h16M4 12h16M4 18h16" />
-                        <path data-menu-icon="close" class="hidden" stroke-linecap="round"
-                            stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                        <path data-menu-icon="close" class="hidden"
+                            stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M6 18L18 6M6 6l12 12" />
                     </svg>
                 </button>
             </div>
@@ -92,12 +96,30 @@
             </a>
             <a href="{{ route('categories.index') }}"
                 class="block w-full ps-3 pe-4 py-2 border-l-4 border-transparent text-start text-base font-medium text-gray-600 hover:text-gray-800 hover:bg-gray-50">
-                Guía de Categorías
+                Guia de Categorias
             </a>
-            <a href="#"
+            <a
+                href="{{ Route::has('puntos.index') ? route('puntos.index') : url('/puntos-recepcion') }}"
                 class="block w-full ps-3 pe-4 py-2 border-l-4 border-transparent text-start text-base font-medium text-gray-600 hover:text-gray-800 hover:bg-gray-50">
                 Puntos de Recepción
             </a>
+
+            @auth
+                <a href="{{ Route::has('publicaciones.index') ? route('publicaciones.index') : '#' }}"
+                    class="block w-full ps-3 pe-4 py-2 border-l-4 border-transparent text-start text-base font-medium text-gray-600 hover:text-gray-800 hover:bg-gray-50">
+                    Publicaciones
+                </a>
+                <a href="{{ Route::has('solicitudes.index') ? route('solicitudes.index') : '#' }}"
+                    class="block w-full ps-3 pe-4 py-2 border-l-4 border-transparent text-start text-base font-medium text-gray-600 hover:text-gray-800 hover:bg-gray-50">
+                    Solicitudes
+                </a>
+                @can('usuarios.gestionar')
+                    <a href="{{ route('admin.panel') }}"
+                        class="block w-full ps-3 pe-4 py-2 border-l-4 border-transparent text-start text-base font-medium text-green-700 hover:text-green-800 hover:bg-green-50">
+                        Panel admin
+                    </a>
+                @endcan
+            @endauth
         </div>
         <div class="border-t border-gray-200 pt-4 pb-3">
             @auth
@@ -105,7 +127,10 @@
                     <p class="text-base font-medium text-gray-800">{{ Auth::user()->name }}</p>
                     <form method="POST" action="{{ route('logout') }}" class="mt-2">
                         @csrf
-                        <button type="submit" class="text-base font-medium text-gray-600 hover:text-red-600">Cerrar sesión</button>
+                        <button type="submit"
+                            class="text-base font-medium text-gray-600 hover:text-red-600">
+                            Cerrar sesión
+                        </button>
                     </form>
                 </div>
             @else

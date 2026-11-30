@@ -5,7 +5,7 @@
     <!-- Cabecera de la sección -->
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-8">
         <div>
-            <h1 class="text-2xl sm:text-3xl font-bold text-gray-900">Mis Publicaciones</h1>
+            <h1 class="text-2xl sm:text-3xl font-bold text-gray-900">Publicaciones</h1>
             <p class="text-gray-600 text-sm mt-1">Gestiona los materiales que has publicado para reciclar en BarrioVerde.</p>
         </div>
         <div class="mt-4 sm:mt-0">

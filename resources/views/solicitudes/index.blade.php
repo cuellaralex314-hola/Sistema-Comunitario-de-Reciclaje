@@ -70,7 +70,7 @@
             <span class="inline-flex items-center rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">
                 Solicitudes y retiros
             </span>
-            <h1 class="mt-2 text-2xl font-bold text-gray-800">Mis Solicitudes</h1>
+            <h1 class="mt-2 text-2xl font-bold text-gray-800">Solicitudes</h1>
             <p class="text-sm text-gray-500">
                 Seguí el estado de tus pedidos de recolección y revisá los turnos asignados.
             </p>
