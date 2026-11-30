@@ -1,7 +1,7 @@
 @php
     $rolUsuario = auth()->user()?->rol ?? 'vecino';
 
-    $notificacionesLista = collect($notificacionesLista ?? match ($rolUsuario) {
+    $notificacionesLista = collect($notificaciones ?? $notificacionesLista ?? match ($rolUsuario) {
         'admin' => [
             (object) [
                 'titulo' => 'Nueva solicitud pendiente (SOL-0104)',
