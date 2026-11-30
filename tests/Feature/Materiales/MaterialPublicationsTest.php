@@ -60,6 +60,126 @@ class MaterialPublicationsTest extends TestCase
             ->assertSee('Publicación propia');
     }
 
+    public function test_sin_filtro_muestra_todas_las_publicaciones_propias(): void
+    {
+        $vecino = $this->vecino();
+        $this->material($vecino, ['descripcion' => 'Disponible propia']);
+        $this->material($vecino, ['descripcion' => 'Reservada propia', 'estado' => Material::RESERVADO]);
+        $this->material($vecino, ['descripcion' => 'Retirada propia', 'estado' => Material::RETIRADO]);
+
+        $this->actingAs($vecino)
+            ->get(route('publications.index'))
+            ->assertOk()
+            ->assertSee('Disponible propia')
+            ->assertSee('Reservada propia')
+            ->assertSee('Retirada propia');
+    }
+
+    public function test_filtra_solo_publicaciones_disponibles(): void
+    {
+        $vecino = $this->vecino();
+        $this->material($vecino, ['descripcion' => 'Disponible filtro']);
+        $this->material($vecino, ['descripcion' => 'Reservada filtro', 'estado' => Material::RESERVADO]);
+        $this->material($vecino, ['descripcion' => 'Retirada filtro', 'estado' => Material::RETIRADO]);
+
+        $this->actingAs($vecino)
+            ->get(route('publications.index', ['estado' => Material::DISPONIBLE]))
+            ->assertOk()
+            ->assertSee('Disponible filtro')
+            ->assertDontSee('Reservada filtro')
+            ->assertDontSee('Retirada filtro');
+    }
+
+    public function test_filtra_solo_publicaciones_reservadas(): void
+    {
+        $vecino = $this->vecino();
+        $this->material($vecino, ['descripcion' => 'Disponible reservada filtro']);
+        $this->material($vecino, ['descripcion' => 'Reservada filtro propia', 'estado' => Material::RESERVADO]);
+        $this->material($vecino, ['descripcion' => 'Retirada reservada filtro', 'estado' => Material::RETIRADO]);
+
+        $this->actingAs($vecino)
+            ->get(route('publications.index', ['estado' => Material::RESERVADO]))
+            ->assertOk()
+            ->assertSee('Reservada filtro propia')
+            ->assertDontSee('Disponible reservada filtro')
+            ->assertDontSee('Retirada reservada filtro');
+    }
+
+    public function test_filtra_solo_publicaciones_retiradas(): void
+    {
+        $vecino = $this->vecino();
+        $this->material($vecino, ['descripcion' => 'Disponible retirada filtro']);
+        $this->material($vecino, ['descripcion' => 'Reservada retirada filtro', 'estado' => Material::RESERVADO]);
+        $this->material($vecino, ['descripcion' => 'Retirada filtro propia', 'estado' => Material::RETIRADO]);
+
+        $this->actingAs($vecino)
+            ->get(route('publications.index', ['estado' => Material::RETIRADO]))
+            ->assertOk()
+            ->assertSee('Retirada filtro propia')
+            ->assertDontSee('Disponible retirada filtro')
+            ->assertDontSee('Reservada retirada filtro');
+    }
+
+    public function test_un_filtro_valido_no_muestra_publicaciones_de_otro_usuario(): void
+    {
+        $vecino = $this->vecino();
+        $otro = $this->vecino();
+        $this->material($vecino, ['descripcion' => 'Disponible privada propia']);
+        $this->material($otro, ['descripcion' => 'Disponible privada ajena']);
+
+        $this->actingAs($vecino)
+            ->get(route('publications.index', ['estado' => Material::DISPONIBLE]))
+            ->assertOk()
+            ->assertSee('Disponible privada propia')
+            ->assertDontSee('Disponible privada ajena');
+    }
+
+    public function test_rechaza_un_estado_invalido(): void
+    {
+        $this->actingAs($this->vecino())
+            ->get(route('publications.index', ['estado' => Material::CANCELADO]))
+            ->assertSessionHasErrors('estado');
+    }
+
+    public function test_el_select_conserva_el_estado_seleccionado(): void
+    {
+        $vecino = $this->vecino();
+        $this->material($vecino, ['estado' => Material::RESERVADO]);
+
+        $response = $this->actingAs($vecino)
+            ->get(route('publications.index', ['estado' => Material::RESERVADO]))
+            ->assertOk();
+
+        $this->assertMatchesRegularExpression(
+            '/<option value="reservado"\s+selected>Reservadas<\/option>/',
+            $response->getContent(),
+        );
+    }
+
+    public function test_filtro_sin_resultados_muestra_un_mensaje_especifico(): void
+    {
+        $this->actingAs($this->vecino())
+            ->get(route('publications.index', ['estado' => Material::RETIRADO]))
+            ->assertOk()
+            ->assertSee('No tenés publicaciones con el estado seleccionado.');
+    }
+
+    public function test_el_enlace_para_limpiar_solo_aparece_con_un_filtro(): void
+    {
+        $vecino = $this->vecino();
+
+        $this->actingAs($vecino)
+            ->get(route('publications.index'))
+            ->assertOk()
+            ->assertDontSee('Limpiar filtro');
+
+        $this->actingAs($vecino)
+            ->get(route('publications.index', ['estado' => Material::DISPONIBLE]))
+            ->assertOk()
+            ->assertSee('Limpiar filtro')
+            ->assertSee('href="'.route('publications.index').'"', false);
+    }
+
     public function test_no_muestra_publicaciones_de_otro_vecino(): void
     {
         $vecino = $this->vecino();
@@ -236,13 +356,21 @@ class MaterialPublicationsTest extends TestCase
     private function material(User $vecino, array $overrides = []): Material
     {
         $datos = $this->datosMaterial();
+        $estado = $overrides['estado'] ?? Material::DISPONIBLE;
+        unset($overrides['estado']);
         $datos['categoria_id'] = $datos['category_id'];
         $datos['cantidad'] = $datos['quantity'];
         $datos['unidad'] = $datos['unit'];
         $datos['direccion_referencia'] = $datos['direccion'];
         unset($datos['category_id'], $datos['quantity'], $datos['unit'], $datos['direccion']);
 
-        return $vecino->materiales()->create(array_merge($datos, $overrides));
+        $material = $vecino->materiales()->create(array_merge($datos, $overrides));
+
+        if ($estado !== Material::DISPONIBLE) {
+            $material->forceFill(['estado' => $estado])->save();
+        }
+
+        return $material;
     }
 
     private function datosMaterial(array $overrides = []): array
