@@ -33,6 +33,66 @@ class ArticuloResiduoSeeder extends Seeder
                 'Lata de aluminio',
                 'Lata de conserva',
             ],
+            'organicos' => [
+                'Cáscaras de frutas',
+                'Cáscaras de verduras',
+                'Yerba usada',
+                'Borra de café',
+                'Saquito de té',
+                'Cáscara de huevo',
+            ],
+            'electronicos-pilas' => [
+                'Cable',
+                'Cargador',
+                'Celular',
+                'Mouse',
+                'Teclado',
+                'Pequeño electrodoméstico',
+                'Pila AA o AAA',
+                'Pila botón',
+                'Batería pequeña',
+            ],
+            'aceite-vegetal' => [
+                'Aceite de fritura',
+                'Aceite de conservas',
+            ],
+            'tetra-brik' => [
+                'Caja de leche',
+                'Caja de jugo',
+                'Caja de vino',
+                'Caja de puré de tomate',
+            ],
+            'telgopor' => [
+                'Bandeja de telgopor',
+                'Protector de embalaje',
+            ],
+            'bolsas-film' => [
+                'Bolsa de supermercado',
+                'Envoltorio plástico',
+                'Film de cocina',
+            ],
+            'textiles' => [
+                'Prenda de vestir',
+                'Sábana',
+                'Toalla',
+                'Retazo de tela',
+            ],
+            'madera-poda' => [
+                'Cajón de madera',
+                'Listón de madera',
+                'Rama fina',
+                'Hojas secas',
+            ],
+            'neumaticos' => [
+                'Cubierta de bicicleta',
+                'Cubierta de moto',
+                'Cubierta de auto',
+            ],
+            'medicamentos' => [
+                'Blíster de pastillas',
+                'Jarabe vencido',
+                'Crema medicinal vencida',
+            ],
         ];
 
         foreach ($articulosPorCategoria as $slug => $nombres) {
@@ -48,7 +108,7 @@ class ArticuloResiduoSeeder extends Seeder
                     [
                         'categoria_id' => $categoria->id,
                         'instrucciones' => $categoria->instrucciones_preparacion,
-                        'reciclable' => true,
+                        'reciclable' => $categoria->reciclable,
                     ],
                 );
             }
