@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\PanelController;
+use App\Http\Controllers\Admin\PuntoRecepcionController;
 use App\Http\Controllers\Admin\SolicitudController;
 use App\Http\Controllers\Admin\UsuarioController;
 use App\Http\Controllers\Auth\LoginController;
@@ -72,9 +73,7 @@ Route::middleware(['auth', 'rol:admin'])->prefix('admin')->name('admin.')->group
         Route::patch('/{solicitud}/rechazar', [SolicitudController::class, 'rechazar'])->name('rechazar');
     });
 
-    Route::view('/puntos-verdes/crear', 'admin.puntos-verdes.create')->name('puntos-verdes.create');
-    Route::redirect('/puntos-verdes', '/')->name('puntos-verdes.index');
-    Route::post('/puntos-verdes', fn () => redirect('/'))->name('puntos-verdes.store');
+    Route::resource('puntos-verdes', PuntoRecepcionController::class)->except(['show']);
 });
 
 Route::middleware(['auth', 'rol:recolector'])->prefix('recolector')->name('recolector.')->group(function () {
