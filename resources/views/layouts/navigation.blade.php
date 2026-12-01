@@ -1,3 +1,32 @@
+@php
+    // Enlaces del menú (escritorio y móvil): [texto, url, ¿es la sección actual?].
+    $usuario = auth()->user();
+    $esVecino = (int) $usuario?->rol_id === \App\Models\Rol::VECINO;
+
+    $enlaces = [
+        ['Inicio', $esVecino ? route('vecino.inicio') : route('home'), request()->routeIs('home', 'vecino.inicio')],
+        ['Guía de Categorías', route('categories.index'), request()->routeIs('categories.*')],
+        ['Puntos de Recepción', route('puntos-verdes.index'), request()->routeIs('puntos-verdes.*')],
+    ];
+
+    if ($usuario) {
+        $enlaces[] = ['Publicaciones', route('publications.index'), request()->routeIs('publications.*')];
+        // El admin va al listado general; el resto, a sus propias solicitudes (T36).
+        $enlaces[] = [
+            'Solicitudes',
+            $usuario->can('solicitudes.gestionar') ? route('admin.solicitudes.index') : route('solicitudes.index'),
+            request()->routeIs('solicitudes.*', 'admin.solicitudes.*'),
+        ];
+
+        if ($usuario->can('usuarios.gestionar')) {
+            $enlaces[] = [
+                'Panel admin',
+                route('admin.panel'),
+                request()->routeIs('admin.*') && ! request()->routeIs('admin.solicitudes.*'),
+            ];
+        }
+    }
+@endphp
 <nav class="bg-white border-b border-gray-100">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="flex justify-between h-16">
@@ -14,39 +43,16 @@
                 </div>
 
                 <div class="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex">
-                    <a href="{{ route('home') }}"
-                        class="inline-flex items-center px-1 pt-1 border-b-2 border-green-500 text-sm font-medium leading-5 text-gray-900">
-                        Inicio
-                    </a>
-
-                    <a href="{{ route('categories.index') }}"
-                        class="inline-flex items-center px-1 pt-1 border-b-2 border-transparent text-sm font-medium leading-5 text-gray-500 hover:text-gray-700 hover:border-gray-300">
-                        Guia de Categorias
-                    </a>
-
-                    <a
-                        href="{{ Route::has('puntos.index') ? route('puntos.index') : url('/puntos-recepcion') }}"
-                        class="inline-flex items-center px-1 pt-1 border-b-2 border-transparent text-sm font-medium leading-5 text-gray-500 hover:text-gray-700 hover:border-gray-300">
-                        Puntos de Recepción
-                    </a>
-
-                    @auth
-                        <a href="{{ route('publications.index') }}"
-                            class="inline-flex items-center px-1 pt-1 border-b-2 border-transparent text-sm font-medium leading-5 text-gray-500 hover:text-gray-700 hover:border-gray-300">
-                            Publicaciones
+                    @foreach ($enlaces as [$texto, $url, $activo])
+                        <a href="{{ $url }}" @if ($activo) aria-current="page" @endif
+                            @class([
+                                'inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium leading-5',
+                                'border-green-500 text-gray-900' => $activo,
+                                'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300' => ! $activo,
+                            ])>
+                            {{ $texto }}
                         </a>
-                        {{-- El admin va al listado general; el resto, a sus propias solicitudes (T36). --}}
-                        <a href="{{ auth()->user()->can('solicitudes.gestionar') ? route('admin.solicitudes.index') : route('solicitudes.index') }}"
-                            class="inline-flex items-center px-1 pt-1 border-b-2 border-transparent text-sm font-medium leading-5 text-gray-500 hover:text-gray-700 hover:border-gray-300">
-                            Solicitudes
-                        </a>
-                        @can('usuarios.gestionar')
-                            <a href="{{ route('admin.panel') }}"
-                                class="inline-flex items-center px-1 pt-1 border-b-2 border-transparent text-sm font-medium leading-5 text-green-700 hover:text-green-800 hover:border-green-300">
-                                Panel admin
-                            </a>
-                        @endcan
-                    @endauth
+                    @endforeach
                 </div>
             </div>
 
@@ -91,36 +97,16 @@
 
     <div id="mobile-menu" class="hidden sm:hidden">
         <div class="pt-2 pb-3 space-y-1">
-            <a href="{{ route('home') }}"
-                class="block w-full ps-3 pe-4 py-2 border-l-4 border-green-400 text-start text-base font-medium text-green-700 bg-green-50">
-                Inicio
-            </a>
-            <a href="{{ route('categories.index') }}"
-                class="block w-full ps-3 pe-4 py-2 border-l-4 border-transparent text-start text-base font-medium text-gray-600 hover:text-gray-800 hover:bg-gray-50">
-                Guia de Categorias
-            </a>
-            <a
-                href="{{ Route::has('puntos.index') ? route('puntos.index') : url('/puntos-recepcion') }}"
-                class="block w-full ps-3 pe-4 py-2 border-l-4 border-transparent text-start text-base font-medium text-gray-600 hover:text-gray-800 hover:bg-gray-50">
-                Puntos de Recepción
-            </a>
-
-            @auth
-                <a href="{{ route('publications.index') }}"
-                    class="block w-full ps-3 pe-4 py-2 border-l-4 border-transparent text-start text-base font-medium text-gray-600 hover:text-gray-800 hover:bg-gray-50">
-                    Publicaciones
+            @foreach ($enlaces as [$texto, $url, $activo])
+                <a href="{{ $url }}" @if ($activo) aria-current="page" @endif
+                    @class([
+                        'block w-full ps-3 pe-4 py-2 border-l-4 text-start text-base font-medium',
+                        'border-green-400 text-green-700 bg-green-50' => $activo,
+                        'border-transparent text-gray-600 hover:text-gray-800 hover:bg-gray-50' => ! $activo,
+                    ])>
+                    {{ $texto }}
                 </a>
-                <a href="{{ auth()->user()->can('solicitudes.gestionar') ? route('admin.solicitudes.index') : route('solicitudes.index') }}"
-                    class="block w-full ps-3 pe-4 py-2 border-l-4 border-transparent text-start text-base font-medium text-gray-600 hover:text-gray-800 hover:bg-gray-50">
-                    Solicitudes
-                </a>
-                @can('usuarios.gestionar')
-                    <a href="{{ route('admin.panel') }}"
-                        class="block w-full ps-3 pe-4 py-2 border-l-4 border-transparent text-start text-base font-medium text-green-700 hover:text-green-800 hover:bg-green-50">
-                        Panel admin
-                    </a>
-                @endcan
-            @endauth
+            @endforeach
         </div>
         <div class="border-t border-gray-200 pt-4 pb-3">
             @auth

@@ -3,22 +3,6 @@
 @section('title', 'Inicio')
 
 @section('content')
-@php
-    $resumenGuia = [
-        ['nombre' => 'Plásticos y PET', 'badge' => 'bg-green-100 text-green-800', 'texto' => 'Botellas y envases limpios y aplastados.'],
-        ['nombre' => 'Papel y cartón', 'badge' => 'bg-amber-100 text-amber-800', 'texto' => 'Cajas desarmadas, hojas y diarios secos.'],
-        ['nombre' => 'Vidrio y aluminio', 'badge' => 'bg-purple-100 text-purple-800', 'texto' => 'Frascos, botellas y latas limpios.'],
-        ['nombre' => 'Electrónicos y pilas', 'badge' => 'bg-blue-100 text-blue-800', 'texto' => 'Cables, cargadores y pilas en espacios habilitados.'],
-    ];
-
-    $resumenPuntos = [
-        ['nombre' => 'Punto Verde Central', 'zona' => 'Plaza San Martín · Lun a Sáb', 'abierto' => true],
-        ['nombre' => 'Instituto Pedagógico Provincial', 'zona' => 'Av. Gutnisky / Vilagi · Lun a Vie', 'abierto' => true],
-        ['nombre' => 'Punto Verde Paseo Costanera', 'zona' => 'Costanera · Lun a Dom', 'abierto' => true],
-        ['nombre' => 'Punto Verde Barrio Eva Perón', 'zona' => 'B° Eva Perón · Mié a Dom', 'abierto' => true],
-    ];
-@endphp
-
 <div class="space-y-8">
     {{-- Banner principal --}}
     <div class="bg-white rounded-2xl border border-gray-200 p-6 sm:p-8 shadow-sm">
@@ -44,14 +28,16 @@
             <p class="text-xs text-gray-500 mt-0.5 mb-4">Principales materiales para separar en casa</p>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                @foreach ($resumenGuia as $item)
+                @forelse ($categorias as $categoria)
                     <div class="p-3.5 rounded-xl bg-gray-50 border border-gray-100">
-                        <span class="inline-block text-xs font-semibold px-2 py-0.5 rounded {{ $item['badge'] }}">
-                            {{ $item['nombre'] }}
+                        <span class="inline-block text-xs font-semibold px-2 py-0.5 rounded text-gray-800" style="background-color: {{ $categoria->color_hex }}22">
+                            {{ $categoria->nombre }}
                         </span>
-                        <p class="text-xs text-gray-600 mt-1.5">{{ $item['texto'] }}</p>
+                        <p class="text-xs text-gray-600 mt-1.5">{{ $categoria->instrucciones_preparacion }}</p>
                     </div>
-                @endforeach
+                @empty
+                    <p class="py-6 text-center text-sm text-gray-500">Todavía no hay categorías cargadas.</p>
+                @endforelse
             </div>
         </div>
 
@@ -60,17 +46,27 @@
             <p class="text-xs text-gray-500 mt-0.5 mb-4">Algunos espacios activos en Formosa</p>
 
             <div class="space-y-3">
-                @foreach ($resumenPuntos as $punto)
+                @forelse ($puntos as $punto)
                     <div class="p-3 rounded-xl bg-gray-50 border border-gray-100 flex items-center justify-between gap-3">
                         <div>
-                            <p class="text-sm font-semibold text-gray-900">{{ $punto['nombre'] }}</p>
-                            <p class="text-xs text-gray-500">{{ $punto['zona'] }}</p>
+                            <p class="text-sm font-semibold text-gray-900">{{ $punto->nombre }}</p>
+                            <p class="text-xs text-gray-500">{{ $punto->direccion }} · {{ $punto->horario ?: 'Horario a confirmar' }}</p>
                         </div>
-                        <span class="shrink-0 text-xs font-semibold px-2.5 py-0.5 rounded-full {{ $punto['abierto'] ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700' }}">
-                            {{ $punto['abierto'] ? 'Abierto' : 'Cerrado' }}
+                        @php
+                            $abierto = $punto->estaAbierto();
+                        @endphp
+                        <span @class([
+                            'shrink-0 text-xs font-semibold px-2.5 py-0.5 rounded-full',
+                            'bg-gray-100 text-gray-600' => $abierto === null,
+                            'bg-green-100 text-green-700' => $abierto === true,
+                            'bg-red-100 text-red-700' => $abierto === false,
+                        ])>
+                            {{ $abierto === null ? 'Ver horario' : ($abierto ? 'Abierto' : 'Cerrado') }}
                         </span>
                     </div>
-                @endforeach
+                @empty
+                    <p class="py-6 text-center text-sm text-gray-500">Todavía no hay puntos de recepción cargados.</p>
+                @endforelse
             </div>
         </div>
     </div>
