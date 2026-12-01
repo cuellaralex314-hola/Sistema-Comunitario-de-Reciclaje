@@ -39,12 +39,6 @@
         </a>
     </div>
 
-    @if (session('status'))
-        <div class="mb-6 rounded-lg border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-800">
-            {{ session('status') }}
-        </div>
-    @endif
-
     @if ($errors->any())
         <div class="mb-6 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700">
             <p class="font-semibold">Revisá los campos obligatorios antes de enviar:</p>

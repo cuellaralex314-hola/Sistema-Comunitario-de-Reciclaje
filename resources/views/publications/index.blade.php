@@ -8,8 +8,6 @@
         <div>
             <h1 class="text-2xl font-bold text-gray-900">Mis publicaciones</h1>
             <p class="mt-1 text-sm text-gray-600">Gestioná los materiales reciclables que publicaste.</p>
-            <h1 class="text-2xl sm:text-3xl font-bold text-gray-900">Publicaciones</h1>
-            <p class="text-gray-600 text-sm mt-1">Gestiona los materiales que has publicado para reciclar en BarrioVerde.</p>
         </div>
         <div class="mt-4 sm:mt-0">
             <a href="{{ route('publications.create') }}" 
@@ -20,10 +18,6 @@
                 Nueva Publicación
             </a>
         </div>
-        <a href="{{ route('publications.create') }}"
-            class="inline-flex items-center justify-center rounded-lg bg-green-600 px-4 py-2 text-sm font-semibold text-white hover:bg-green-700">
-            Nueva publicación
-        </a>
     </div>
 
     <form method="GET" action="{{ route('publications.index') }}"

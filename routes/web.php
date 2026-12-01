@@ -7,17 +7,17 @@ use App\Http\Controllers\Admin\UsuarioController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegistroController;
 use App\Http\Controllers\CategoriaResiduoController;
+use App\Http\Controllers\InicioController;
 use App\Http\Controllers\MaterialController;
 use App\Http\Controllers\PuntoVerdeController;
 use App\Http\Controllers\Recolector\RetiroController;
+use App\Http\Controllers\Vecino\InicioController as InicioVecinoController;
 use App\Http\Controllers\Vecino\SolicitudController as SolicitudVecinoController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\NotificacionController;
 use App\Http\Controllers\Admin\EstadisticaController;
 
-Route::get('/', function () {
-    return view('home');
-})->name('home');
+Route::get('/', InicioController::class)->name('home');
 
 Route::middleware('guest')->group(function () {
     Route::get('/register', [RegistroController::class, 'create'])->name('register');
@@ -35,9 +35,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/notificaciones/leer-todas', [NotificacionController::class, 'leerTodas'])->name('notificaciones.leer-todas');
     Route::post('/logout', [LoginController::class, 'destroy'])->name('logout');
 
-    Route::get('/vecino', function () {
-        return view('vecino.inicio');
-    })->name('vecino.inicio');
+    Route::get('/vecino', InicioVecinoController::class)->name('vecino.inicio');
 
     Route::get('/publicaciones/crear', [MaterialController::class, 'create'])->name('publications.create');
     Route::post('/publicaciones', [MaterialController::class, 'store'])->name('publications.store');
@@ -94,3 +92,6 @@ Route::get('/categorias', [CategoriaResiduoController::class, 'index'])->name('c
 Route::get('/puntos-verdes', PuntoVerdeController::class)->name('puntos-verdes.index');
 
 Route::redirect('/puntos-recepcion', '/puntos-verdes')->name('puntos.index');
+
+// Los 404 pasan por el grupo web: así la página de error conserva la sesión y el menú del usuario.
+Route::fallback(fn () => abort(404));
