@@ -8,7 +8,9 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegistroController;
 use App\Http\Controllers\CategoriaResiduoController;
 use App\Http\Controllers\MaterialController;
+use App\Http\Controllers\PuntoVerdeController;
 use App\Http\Controllers\Recolector\RetiroController;
+use App\Http\Controllers\Vecino\SolicitudController as SolicitudVecinoController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\NotificacionController;
 use App\Http\Controllers\Admin\EstadisticaController;
@@ -26,10 +28,6 @@ Route::middleware('guest')->group(function () {
 });
 
 Route::redirect('/estadisticas', '/admin/estadisticas')->name('estadisticas');
-
-Route::get('/vecino', function () {
-    return view('vecino.inicio');
-})->name('vecino.inicio');
 
 Route::middleware('auth')->group(function () {
         // Notificaciones (REC-47): cada usuario solo abre las suyas.
@@ -53,6 +51,14 @@ Route::middleware('auth')->group(function () {
     Route::delete('/publicaciones/{material}', [MaterialController::class, 'destroy'])
         ->middleware('can:delete,material')
         ->name('publications.destroy');
+
+    // Solicitudes de retiro del vecino (T36). Cada uno ve y cancela solo las suyas.
+    Route::prefix('solicitudes')->name('solicitudes.')->group(function () {
+        Route::get('/', [SolicitudVecinoController::class, 'index'])->name('index');
+        Route::get('/crear', [SolicitudVecinoController::class, 'create'])->name('create');
+        Route::post('/', [SolicitudVecinoController::class, 'store'])->name('store');
+        Route::patch('/{solicitud}/cancelar', [SolicitudVecinoController::class, 'cancelar'])->name('cancelar');
+    });
 });
 
 Route::middleware(['auth', 'rol:admin'])->prefix('admin')->name('admin.')->group(function () {
@@ -69,6 +75,7 @@ Route::middleware(['auth', 'rol:admin'])->prefix('admin')->name('admin.')->group
     });
 
     Route::middleware('can:solicitudes.gestionar')->prefix('solicitudes')->name('solicitudes.')->group(function () {
+        Route::get('/', [SolicitudController::class, 'index'])->name('index');
         Route::patch('/{solicitud}/asignar', [SolicitudController::class, 'asignar'])->name('asignar');
         Route::patch('/{solicitud}/rechazar', [SolicitudController::class, 'rechazar'])->name('rechazar');
     });
@@ -83,8 +90,7 @@ Route::middleware(['auth', 'rol:recolector'])->prefix('recolector')->name('recol
 
 Route::get('/categorias', [CategoriaResiduoController::class, 'index'])->name('categories.index');
 
-Route::get('/puntos-verdes', function () {
-    return view('puntos-verdes.index');
-})->name('puntos-verdes.index');
+// Mapa público (REC-32): lee los puntos activos que carga el administrador.
+Route::get('/puntos-verdes', PuntoVerdeController::class)->name('puntos-verdes.index');
 
 Route::redirect('/puntos-recepcion', '/puntos-verdes')->name('puntos.index');

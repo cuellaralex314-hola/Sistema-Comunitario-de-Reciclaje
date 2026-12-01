@@ -43,13 +43,13 @@
             @endif
         @endcan
         @can('puntos.gestionar')
-            <li>Puntos de recepción <span class="text-sm text-gray-500">(T24, Fabián)</span></li>
+            <li><a href="{{ route('admin.puntos-verdes.index') }}" class="text-green-700 hover:underline">Puntos de recepción</a></li>
         @endcan
         @can('solicitudes.gestionar')
-            <li>Solicitudes de retiro <span class="text-sm text-gray-500">(T43)</span></li>
+            <li><a href="{{ route('admin.solicitudes.index') }}" class="text-green-700 hover:underline">Solicitudes de retiro</a></li>
         @endcan
         @can('estadisticas.ver')
-            <li>Estadísticas <span class="text-sm text-gray-500">(T58)</span></li>
+            <li><a href="{{ route('admin.estadisticas') }}" class="text-green-700 hover:underline">Estadísticas</a></li>
         @endcan
     </ul>
 </div>

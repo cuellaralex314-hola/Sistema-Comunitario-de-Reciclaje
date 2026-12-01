@@ -34,7 +34,7 @@ class NotificarCambioDeEstado
                 $evento,
                 "Nueva solicitud de retiro {$numero}",
                 "{$solicitud->direccion} · {$solicitud->fecha_preferida->format('d/m')} ({$solicitud->franja_horaria})",
-                route('admin.panel'),
+                route('admin.solicitudes.index'),
             ),
 
             EstadoSolicitud::EnProceso => $this->avisarAsignacion($evento, $numero),
@@ -44,7 +44,7 @@ class NotificarCambioDeEstado
                 $evento,
                 "Retiro {$numero} completado",
                 'Se retiraron '.$this->kilos($evento).' kg. ¡Gracias por reciclar!',
-                route('vecino.inicio'),
+                route('solicitudes.index'),
             ),
 
             EstadoSolicitud::Rechazada => $this->avisar(
@@ -52,7 +52,7 @@ class NotificarCambioDeEstado
                 $evento,
                 "Solicitud {$numero} rechazada",
                 'Motivo: '.$solicitud->motivo_rechazo,
-                route('vecino.inicio'),
+                route('solicitudes.index'),
             ),
 
             EstadoSolicitud::Cancelada => null,
@@ -69,7 +69,7 @@ class NotificarCambioDeEstado
             $evento,
             "Solicitud {$numero} asignada",
             "La retira {$recolector?->name} el {$solicitud->fecha_preferida->format('d/m')} ({$solicitud->franja_horaria}).",
-            route('vecino.inicio'),
+            route('solicitudes.index'),
         );
 
         $this->avisar(

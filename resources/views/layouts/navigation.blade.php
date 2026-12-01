@@ -31,11 +31,12 @@
                     </a>
 
                     @auth
-                        <a href="#"
+                        <a href="{{ route('publications.index') }}"
                             class="inline-flex items-center px-1 pt-1 border-b-2 border-transparent text-sm font-medium leading-5 text-gray-500 hover:text-gray-700 hover:border-gray-300">
                             Publicaciones
                         </a>
-                        <a href="#"
+                        {{-- El admin va al listado general; el resto, a sus propias solicitudes (T36). --}}
+                        <a href="{{ auth()->user()->can('solicitudes.gestionar') ? route('admin.solicitudes.index') : route('solicitudes.index') }}"
                             class="inline-flex items-center px-1 pt-1 border-b-2 border-transparent text-sm font-medium leading-5 text-gray-500 hover:text-gray-700 hover:border-gray-300">
                             Solicitudes
                         </a>
@@ -105,11 +106,11 @@
             </a>
 
             @auth
-                <a href="{{ Route::has('publicaciones.index') ? route('publicaciones.index') : '#' }}"
+                <a href="{{ route('publications.index') }}"
                     class="block w-full ps-3 pe-4 py-2 border-l-4 border-transparent text-start text-base font-medium text-gray-600 hover:text-gray-800 hover:bg-gray-50">
                     Publicaciones
                 </a>
-                <a href="{{ Route::has('solicitudes.index') ? route('solicitudes.index') : '#' }}"
+                <a href="{{ auth()->user()->can('solicitudes.gestionar') ? route('admin.solicitudes.index') : route('solicitudes.index') }}"
                     class="block w-full ps-3 pe-4 py-2 border-l-4 border-transparent text-start text-base font-medium text-gray-600 hover:text-gray-800 hover:bg-gray-50">
                     Solicitudes
                 </a>

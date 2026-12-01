@@ -94,11 +94,13 @@ class MaterialController extends Controller
     {
         Gate::authorize('delete', $material);
 
-        $material->forceFill(['estado' => Material::RETIRADO])->save();
+        // Baja lógica: "cancelado" la dio de baja el vecino; "retirado" queda
+        // solo para lo que un recolector efectivamente se llevó (estadísticas).
+        $material->forceFill(['estado' => Material::CANCELADO])->save();
 
         return redirect()
             ->route('publications.index')
-            ->with('status', 'La publicación se retiró correctamente.');
+            ->with('status', 'La publicación se dio de baja correctamente.');
     }
 
     private function categorias(?Material $material = null)
