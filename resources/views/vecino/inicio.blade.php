@@ -164,7 +164,7 @@
                     <p class="text-xs text-gray-500">Estado, turno y recolector asignado de tus últimos retiros</p>
                 </div>
                 <div class="flex flex-wrap items-center gap-3">
-                    <a href="{{ url('/solicitudes/nueva') }}"
+                    <a href="{{ route('solicitudes.create') }}"
                         class="inline-flex items-center justify-center px-3.5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700 transition shadow-sm">
                         + Nueva solicitud de retiro
                     </a>
@@ -273,7 +273,7 @@
                     <p class="text-xs text-gray-500">Novedades, campañas y ofertas de reciclables en tu barrio</p>
                 </div>
                 <div class="flex flex-wrap items-center gap-3">
-                    <a href="{{ url('/publicaciones/nueva') }}"
+                    <a href="{{ route('publications.create') }}"
                         class="inline-flex items-center justify-center px-3.5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700 transition shadow-sm">
                         + Nueva publicación de material
                     </a>

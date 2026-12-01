@@ -4,62 +4,13 @@
 
 @section('content')
 @php
-    $solicitudesListado = $solicitudes ?? collect([
-        (object) [
-            'id' => 104,
-            'codigo' => 'SOL-0104',
-            'fecha' => '21/11/2026',
-            'materiales' => ['Plástico (PET / envases)', 'Papel y cartón', 'Vidrio'],
-            'peso_aproximado' => 'Mediano (5 a 15 kg)',
-            'franja_horaria' => 'Mañana (08:00 a 12:00)',
-            'barrio' => 'Barrio San Martín',
-            'direccion' => 'Av. 25 de Mayo 845',
-            'estado' => 'pendiente',
-            'recolector' => null,
-            'observaciones' => 'Las bolsas están separadas por material en la entrada.',
-        ],
-        (object) [
-            'id' => 101,
-            'codigo' => 'SOL-0101',
-            'fecha' => '18/11/2026',
-            'materiales' => ['Electrónicos pequeños', 'Metales / latas'],
-            'peso_aproximado' => 'Liviano (hasta 5 kg)',
-            'franja_horaria' => 'Tarde (13:00 a 17:00)',
-            'barrio' => 'Barrio San Martín',
-            'direccion' => 'Av. 25 de Mayo 845',
-            'estado' => 'asignada',
-            'recolector' => 'Carlos Gómez',
-            'observaciones' => 'Tocar timbre negro.',
-        ],
-        (object) [
-            'id' => 96,
-            'codigo' => 'SOL-0096',
-            'fecha' => '12/11/2026',
-            'materiales' => ['Papel y cartón'],
-            'peso_aproximado' => 'Grande (más de 15 kg)',
-            'franja_horaria' => 'Mañana (08:00 a 12:00)',
-            'barrio' => 'Barrio San Martín',
-            'direccion' => 'Av. 25 de Mayo 845',
-            'estado' => 'completada',
-            'recolector' => 'Lucía Fernández',
-            'observaciones' => 'Cajas plegadas y atadas.',
-        ],
-    ]);
-
-    $estadoFiltro = request('estado', 'todas');
-
-    if ($estadoFiltro !== 'todas') {
-        $solicitudesListado = $solicitudesListado->filter(
-            fn ($item) => $item->estado === $estadoFiltro
-        );
-    }
-
+    // Datos reales: $solicitudes (paginadas) y $estadoFiltro vienen de Vecino\SolicitudController.
     $estilosEstado = [
         'pendiente'  => ['label' => 'Pendiente',  'badge' => 'bg-amber-50 text-amber-700 border-amber-200'],
-        'asignada'   => ['label' => 'Asignada',   'badge' => 'bg-blue-50 text-blue-700 border-blue-200'],
-        'en_camino'  => ['label' => 'En camino',  'badge' => 'bg-indigo-50 text-indigo-700 border-indigo-200'],
+        'en_proceso' => ['label' => 'Asignada',   'badge' => 'bg-blue-50 text-blue-700 border-blue-200'],
         'completada' => ['label' => 'Completada', 'badge' => 'bg-emerald-50 text-emerald-700 border-emerald-200'],
         'cancelada'  => ['label' => 'Cancelada',  'badge' => 'bg-gray-100 text-gray-600 border-gray-200'],
+        'rechazada'  => ['label' => 'Rechazada',  'badge' => 'bg-red-50 text-red-700 border-red-200'],
     ];
 @endphp
 
@@ -84,6 +35,12 @@
         </a>
     </div>
 
+    @if ($errors->has('solicitud'))
+        <div class="mb-6 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+            {{ $errors->first('solicitud') }}
+        </div>
+    @endif
+
     @if (session('status'))
         <div class="mb-6 rounded-lg border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-800">
             {{ session('status') }}
@@ -96,10 +53,10 @@
             $filtros = [
                 'todas'      => 'Todas',
                 'pendiente'  => 'Pendientes',
-                'asignada'   => 'Asignadas',
-                'en_camino'  => 'En camino',
+                'en_proceso' => 'Asignadas',
                 'completada' => 'Completadas',
                 'cancelada'  => 'Canceladas',
+                'rechazada'  => 'Rechazadas',
             ];
         @endphp
 
@@ -116,7 +73,7 @@
     </div>
 
     {{-- Listado de solicitudes --}}
-    @if ($solicitudesListado->isEmpty())
+    @if ($solicitudes->isEmpty())
         <div class="rounded-xl border border-dashed border-gray-300 bg-white p-12 text-center">
             <h2 class="text-base font-semibold text-gray-800">No tenés solicitudes en esta categoría</h2>
             <p class="mt-1 text-sm text-gray-500">
@@ -131,9 +88,9 @@
         </div>
     @else
         <div class="space-y-4">
-            @foreach ($solicitudesListado as $solicitud)
+            @foreach ($solicitudes as $solicitud)
                 @php
-                    $infoEstado = $estilosEstado[$solicitud->estado] ?? $estilosEstado['pendiente'];
+                    $infoEstado = $estilosEstado[$solicitud->estado->value] ?? $estilosEstado['pendiente'];
                 @endphp
 
                 <div class="rounded-xl border border-gray-200 bg-white p-5 shadow-sm transition hover:border-emerald-200">
@@ -141,32 +98,35 @@
                         <div class="space-y-1">
                             <div class="flex flex-wrap items-center gap-2.5">
                                 <span class="font-mono text-sm font-bold text-gray-800">
-                                    {{ $solicitud->codigo ?? 'SOL-' . str_pad($solicitud->id, 4, '0', STR_PAD_LEFT) }}
+                                    SOL-{{ str_pad($solicitud->id, 4, '0', STR_PAD_LEFT) }}
                                 </span>
                                 <span class="inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold {{ $infoEstado['badge'] }}">
                                     {{ $infoEstado['label'] }}
                                 </span>
                                 <span class="text-xs text-gray-400">
-                                    Solicitado el {{ $solicitud->fecha }}
+                                    Solicitado el {{ $solicitud->created_at->format('d/m/Y') }}
                                 </span>
                             </div>
 
                             <p class="text-sm font-medium text-gray-800">
-                                {{ $solicitud->direccion }} · <span class="text-gray-500">{{ $solicitud->barrio }}</span>
+                                {{ $solicitud->direccion }}@if ($solicitud->barrio) · <span class="text-gray-500">{{ $solicitud->barrio->nombre }}</span>@endif
                             </p>
                         </div>
 
                         <div class="text-right text-xs text-gray-500">
-                            <p><span class="font-medium text-gray-700">Franja:</span> {{ $solicitud->franja_horaria }}</p>
-                            <p class="mt-0.5"><span class="font-medium text-gray-700">Volumen:</span> {{ $solicitud->peso_aproximado }}</p>
+                            <p><span class="font-medium text-gray-700">Fecha preferida:</span> {{ $solicitud->fecha_preferida->format('d/m/Y') }}</p>
+                            <p class="mt-0.5"><span class="font-medium text-gray-700">Franja:</span> {{ ucfirst($solicitud->franja_horaria) }}</p>
                         </div>
                     </div>
 
                     {{-- Materiales --}}
                     <div class="mt-3 flex flex-wrap gap-1.5">
-                        @foreach ((array) $solicitud->materiales as $mat)
+                        @foreach ($solicitud->materiales as $mat)
                             <span class="rounded-md bg-gray-100 px-2.5 py-1 text-xs font-medium text-gray-700">
-                                {{ $mat }}
+                                {{ $mat->categoria?->nombre ?? 'Material' }}: {{ $mat->descripcion }}
+                                @if ($mat->pivot->peso_real_kg !== null)
+                                    · {{ $mat->pivot->peso_real_kg }} kg
+                                @endif
                             </span>
                         @endforeach
                     </div>
@@ -174,11 +134,15 @@
                     {{-- Pie de tarjeta: recolector, observaciones y acciones --}}
                     <div class="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-gray-100 pt-3 text-xs">
                         <div class="space-y-0.5 text-gray-500">
-                            @if (!empty($solicitud->recolector))
+                            @if ($solicitud->recolector)
                                 <p>
                                     <span class="font-medium text-gray-700">Recolector asignado:</span>
-                                    {{ $solicitud->recolector }}
+                                    {{ $solicitud->recolector->name }}
                                 </p>
+                            @elseif ($solicitud->estado->value === 'rechazada')
+                                <p class="text-red-700">Motivo del rechazo: {{ $solicitud->motivo_rechazo }}</p>
+                            @elseif ($solicitud->estado->value === 'cancelada')
+                                <p>Cancelaste esta solicitud.</p>
                             @else
                                 <p class="text-amber-700">Aguardando asignación de recolector</p>
                             @endif
@@ -189,8 +153,9 @@
                         </div>
 
                         <div class="flex items-center gap-2">
-                            @if ($solicitud->estado === 'pendiente')
-                                <form action="{{ route('solicitudes.cancelar', $solicitud->id) }}" method="POST">
+                            @if ($solicitud->estado->value === 'pendiente' && auth()->user()->can('cancelar', $solicitud))
+                                <form action="{{ route('solicitudes.cancelar', $solicitud) }}" method="POST"
+                                    onsubmit="return confirm('¿Cancelar la solicitud? Tus materiales vuelven a quedar disponibles.')">
                                     @csrf
                                     @method('PATCH')
                                     <button
@@ -205,6 +170,10 @@
                     </div>
                 </div>
             @endforeach
+        </div>
+
+        <div class="mt-6">
+            {{ $solicitudes->links() }}
         </div>
     @endif
 </div>

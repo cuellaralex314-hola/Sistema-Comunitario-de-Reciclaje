@@ -17,7 +17,7 @@
                 BarrioVerde
             </a>
             <nav class="flex items-center gap-4 text-sm font-medium text-gray-600">
-                <a href="{{ url('/admin/solicitudes') }}" class="hover:text-emerald-600 transition">
+                <a href="{{ route('admin.solicitudes.index') }}" class="hover:text-emerald-600 transition">
                     Solicitudes
                 </a>
                 <a href="{{ url('/estadisticas') }}" class="text-emerald-600 font-semibold">
