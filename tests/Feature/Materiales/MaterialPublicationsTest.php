@@ -295,7 +295,7 @@ class MaterialPublicationsTest extends TestCase
         ]);
     }
 
-    public function test_el_propietario_puede_retirar_su_publicacion(): void
+    public function test_el_propietario_puede_dar_de_baja_su_publicacion(): void
     {
         $vecino = $this->vecino();
         $material = $this->material($vecino);
@@ -304,10 +304,11 @@ class MaterialPublicationsTest extends TestCase
             ->delete(route('publications.destroy', $material))
             ->assertRedirect(route('publications.index'));
 
+        // Baja lógica: queda "cancelado", no "retirado" (eso lo hace el recolector).
         $this->assertDatabaseHas('materiales', [
             'id' => $material->id,
             'user_id' => $vecino->id,
-            'estado' => Material::RETIRADO,
+            'estado' => Material::CANCELADO,
         ]);
     }
 

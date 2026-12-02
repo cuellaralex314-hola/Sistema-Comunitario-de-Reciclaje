@@ -4,96 +4,14 @@
 
 @section('content')
 @php
-    $solicitudesAdmin = $solicitudes ?? collect([
-        (object) [
-            'id' => 104,
-            'codigo' => 'SOL-0104',
-            'fecha' => '21/11/2026',
-            'vecino' => 'Martín Sosa',
-            'telefono' => '3704-458921',
-            'barrio' => 'Barrio San Martín',
-            'direccion' => 'Av. 25 de Mayo 845',
-            'materiales' => ['Plástico (PET / envases)', 'Papel y cartón', 'Vidrio'],
-            'peso_aproximado' => 'Mediano (5 a 15 kg)',
-            'franja_horaria' => 'Mañana (08:00 a 12:00)',
-            'estado' => 'pendiente',
-            'recolector_id' => null,
-        ],
-        (object) [
-            'id' => 103,
-            'codigo' => 'SOL-0103',
-            'fecha' => '21/11/2026',
-            'vecino' => 'Sofía Benítez',
-            'telefono' => '3704-512309',
-            'barrio' => 'Barrio Virgen del Rosario',
-            'direccion' => 'Juan José Silva 410',
-            'materiales' => ['Papel y cartón', 'Metales / latas'],
-            'peso_aproximado' => 'Liviano (hasta 5 kg)',
-            'franja_horaria' => 'Tarde (13:00 a 17:00)',
-            'estado' => 'pendiente',
-            'recolector_id' => null,
-        ],
-        (object) [
-            'id' => 101,
-            'codigo' => 'SOL-0101',
-            'fecha' => '18/11/2026',
-            'vecino' => 'Martín Sosa',
-            'telefono' => '3704-458921',
-            'barrio' => 'Barrio San Martín',
-            'direccion' => 'Av. 25 de Mayo 845',
-            'materiales' => ['Electrónicos pequeños'],
-            'peso_aproximado' => 'Liviano (hasta 5 kg)',
-            'franja_horaria' => 'Tarde (13:00 a 17:00)',
-            'estado' => 'asignada',
-            'recolector_id' => 1,
-        ],
-        (object) [
-            'id' => 96,
-            'codigo' => 'SOL-0096',
-            'fecha' => '12/11/2026',
-            'vecino' => 'Valeria Giménez',
-            'telefono' => '3704-609112',
-            'barrio' => 'Centro',
-            'direccion' => 'Rivadavia 620',
-            'materiales' => ['Papel y cartón', 'Vidrio'],
-            'peso_aproximado' => 'Grande (más de 15 kg)',
-            'franja_horaria' => 'Mañana (08:00 a 12:00)',
-            'estado' => 'completada',
-            'recolector_id' => 2,
-        ],
-    ]);
-
-    $recolectores = $recolectores ?? collect([
-        (object) ['id' => 1, 'nombre' => 'Carlos Gómez'],
-        (object) ['id' => 2, 'nombre' => 'Lucía Fernández'],
-        (object) ['id' => 3, 'nombre' => 'Diego Acosta'],
-    ]);
-
-    $estadoFiltro = request('estado', 'todas');
-    $buscar = trim((string) request('q', ''));
-
-    $filtradas = $solicitudesAdmin->filter(function ($item) use ($estadoFiltro, $buscar) {
-        if ($estadoFiltro !== 'todas' && $item->estado !== $estadoFiltro) {
-            return false;
-        }
-        if ($buscar !== '') {
-            $haystack = strtolower(
-                ($item->codigo ?? '') . ' ' .
-                ($item->vecino ?? '') . ' ' .
-                ($item->barrio ?? '') . ' ' .
-                ($item->direccion ?? '')
-            );
-            return str_contains($haystack, strtolower($buscar));
-        }
-        return true;
-    });
-
+    // Datos reales desde Admin\SolicitudController@index:
+    // $solicitudes (paginadas), $totales [estado => cantidad], $recolectores, $estadoFiltro, $buscar.
     $estilosEstado = [
         'pendiente'  => ['label' => 'Pendiente',  'badge' => 'bg-amber-50 text-amber-700 border-amber-200'],
-        'asignada'   => ['label' => 'Asignada',   'badge' => 'bg-blue-50 text-blue-700 border-blue-200'],
-        'en_camino'  => ['label' => 'En camino',  'badge' => 'bg-indigo-50 text-indigo-700 border-indigo-200'],
+        'en_proceso' => ['label' => 'Asignada',   'badge' => 'bg-blue-50 text-blue-700 border-blue-200'],
         'completada' => ['label' => 'Completada', 'badge' => 'bg-emerald-50 text-emerald-700 border-emerald-200'],
         'cancelada'  => ['label' => 'Cancelada',  'badge' => 'bg-gray-100 text-gray-600 border-gray-200'],
+        'rechazada'  => ['label' => 'Rechazada',  'badge' => 'bg-red-50 text-red-700 border-red-200'],
     ];
 @endphp
 
@@ -110,15 +28,15 @@
             </p>
         </div>
 
-        <div class="flex items-center gap-2">
-            <a
-                href="{{ route('solicitudes.create') }}"
-                class="rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
-            >
-                + Nueva solicitud
-            </a>
-        </div>
     </div>
+
+    @if ($errors->any())
+        <div class="mb-6 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+            @foreach ($errors->all() as $error)
+                <p>{{ $error }}</p>
+            @endforeach
+        </div>
+    @endif
 
     @if (session('status'))
         <div class="mb-6 rounded-lg border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-800">
@@ -129,25 +47,25 @@
     {{-- Resumen rápido --}}
     <div class="mb-6 grid grid-cols-2 gap-4 sm:grid-cols-4">
         <div class="rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
-            <p class="text-xs font-medium text-gray-500">Total visibles</p>
-            <p class="mt-1 text-2xl font-bold text-gray-800">{{ $filtradas->count() }}</p>
+            <p class="text-xs font-medium text-gray-500">Total</p>
+            <p class="mt-1 text-2xl font-bold text-gray-800">{{ $totales->sum() }}</p>
         </div>
         <div class="rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
             <p class="text-xs font-medium text-amber-700">Pendientes</p>
             <p class="mt-1 text-2xl font-bold text-amber-700">
-                {{ $solicitudesAdmin->where('estado', 'pendiente')->count() }}
+                {{ $totales['pendiente'] ?? 0 }}
             </p>
         </div>
         <div class="rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
-            <p class="text-xs font-medium text-blue-700">Asignadas / En camino</p>
+            <p class="text-xs font-medium text-blue-700">Asignadas</p>
             <p class="mt-1 text-2xl font-bold text-blue-700">
-                {{ $solicitudesAdmin->whereIn('estado', ['asignada', 'en_camino'])->count() }}
+                {{ $totales['en_proceso'] ?? 0 }}
             </p>
         </div>
         <div class="rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
             <p class="text-xs font-medium text-emerald-700">Completadas</p>
             <p class="mt-1 text-2xl font-bold text-emerald-700">
-                {{ $solicitudesAdmin->where('estado', 'completada')->count() }}
+                {{ $totales['completada'] ?? 0 }}
             </p>
         </div>
     </div>
@@ -159,10 +77,10 @@
                 $estados = [
                     'todas'      => 'Todas',
                     'pendiente'  => 'Pendientes',
-                    'asignada'   => 'Asignadas',
-                    'en_camino'  => 'En camino',
+                    'en_proceso' => 'Asignadas',
                     'completada' => 'Completadas',
                     'cancelada'  => 'Canceladas',
+                    'rechazada'  => 'Rechazadas',
                 ];
             @endphp
 
@@ -170,7 +88,7 @@
                 <button
                     type="submit"
                     name="estado"
-                    value="{{ $key }}"
+                    value="{{ $key === 'todas' ? '' : $key }}"
                     class="rounded-full border px-3 py-1.5 text-xs font-medium transition {{ $estadoFiltro === $key
                         ? 'border-emerald-600 bg-emerald-600 text-white'
                         : 'border-gray-200 bg-gray-50 text-gray-600 hover:border-emerald-300 hover:text-emerald-700' }}"
@@ -185,7 +103,7 @@
                 type="text"
                 name="q"
                 value="{{ $buscar }}"
-                placeholder="Buscar código, vecino, barrio o calle..."
+                placeholder="Buscar N.º, vecino, barrio o calle..."
                 class="w-full rounded-lg border-gray-300 text-sm shadow-sm focus:border-emerald-500 focus:ring-emerald-500 sm:w-64"
             />
             <button
@@ -219,34 +137,37 @@
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-gray-100 bg-white">
-                    @forelse ($filtradas as $solicitud)
+                    @forelse ($solicitudes as $solicitud)
                         @php
-                            $st = $estilosEstado[$solicitud->estado] ?? $estilosEstado['pendiente'];
+                            $st = $estilosEstado[$solicitud->estado->value] ?? $estilosEstado['pendiente'];
                         @endphp
                         <tr class="align-top hover:bg-gray-50/70">
                             <td class="whitespace-nowrap px-4 py-3.5">
                                 <p class="font-mono text-xs font-bold text-gray-800">
-                                    {{ $solicitud->codigo ?? 'SOL-' . str_pad($solicitud->id, 4, '0', STR_PAD_LEFT) }}
+                                    SOL-{{ str_pad($solicitud->id, 4, '0', STR_PAD_LEFT) }}
                                 </p>
-                                <p class="mt-0.5 text-xs text-gray-400">{{ $solicitud->fecha }}</p>
+                                <p class="mt-0.5 text-xs text-gray-400">{{ $solicitud->created_at->format('d/m/Y') }}</p>
                             </td>
 
                             <td class="px-4 py-3.5">
-                                <p class="font-medium text-gray-800">{{ $solicitud->vecino }}</p>
+                                <p class="font-medium text-gray-800">{{ $solicitud->vecino?->name }} {{ $solicitud->vecino?->apellido }}</p>
                                 <p class="text-xs text-gray-600">{{ $solicitud->direccion }}</p>
-                                <p class="text-xs text-gray-400">{{ $solicitud->barrio }} · {{ $solicitud->telefono }}</p>
+                                <p class="text-xs text-gray-400">{{ $solicitud->barrio?->nombre ?? 'Sin barrio' }} · {{ $solicitud->telefono_contacto }}</p>
                             </td>
 
                             <td class="px-4 py-3.5">
                                 <div class="flex flex-wrap gap-1">
-                                    @foreach ((array) $solicitud->materiales as $mat)
+                                    @foreach ($solicitud->materiales as $mat)
                                         <span class="rounded bg-emerald-50 px-2 py-0.5 text-xs font-medium text-emerald-700">
-                                            {{ $mat }}
+                                            {{ $mat->categoria?->nombre ?? 'Material' }}
+                                            @if ($mat->pivot->peso_real_kg !== null)
+                                                · {{ $mat->pivot->peso_real_kg }} kg
+                                            @endif
                                         </span>
                                     @endforeach
                                 </div>
                                 <p class="mt-1.5 text-xs text-gray-500">
-                                    {{ $solicitud->peso_aproximado }} · {{ $solicitud->franja_horaria }}
+                                    {{ $solicitud->fecha_preferida->format('d/m/Y') }} · {{ ucfirst($solicitud->franja_horaria) }}
                                 </p>
                             </td>
 
@@ -257,48 +178,72 @@
                             </td>
 
                             <td class="px-4 py-3.5">
-                                <form
-                                    action="{{ route('admin.solicitudes.asignar', $solicitud->id) }}"
-                                    method="POST"
-                                    class="flex flex-wrap items-center gap-2"
-                                >
-                                    @csrf
-                                    @method('PATCH')
+                                @if ($solicitud->recolector)
+                                    <p class="mb-2 text-xs text-gray-600">
+                                        <span class="font-medium text-gray-700">Recolector:</span> {{ $solicitud->recolector->name }}
+                                    </p>
+                                @endif
 
-                                    <select
-                                        name="recolector_id"
-                                        aria-label="Seleccionar recolector"
-                                        class="rounded-lg border-gray-300 py-1.5 text-xs shadow-sm focus:border-emerald-500 focus:ring-emerald-500"
+                                @if ($solicitud->estado->value === 'pendiente')
+                                    <form
+                                        action="{{ route('admin.solicitudes.asignar', $solicitud) }}"
+                                        method="POST"
+                                        class="mb-2 flex flex-wrap items-center gap-2"
                                     >
-                                        <option value="">Sin asignar</option>
-                                        @foreach ($recolectores as $rec)
-                                            <option value="{{ $rec->id }}" @selected(($solicitud->recolector_id ?? null) == $rec->id)>
-                                                {{ $rec->nombre }}
-                                            </option>
-                                        @endforeach
-                                    </select>
+                                        @csrf
+                                        @method('PATCH')
 
-                                    <select
-                                        name="estado"
-                                        aria-label="Cambiar estado"
-                                        class="rounded-lg border-gray-300 py-1.5 text-xs shadow-sm focus:border-emerald-500 focus:ring-emerald-500"
-                                    >
-                                        @foreach ($estados as $key => $label)
-                                            @if ($key !== 'todas')
-                                                <option value="{{ $key }}" @selected($solicitud->estado === $key)>
-                                                    {{ $label }}
-                                                </option>
-                                            @endif
-                                        @endforeach
-                                    </select>
+                                        <select
+                                            name="recolector_id"
+                                            required
+                                            aria-label="Seleccionar recolector"
+                                            class="rounded-lg border-gray-300 py-1.5 text-xs shadow-sm focus:border-emerald-500 focus:ring-emerald-500"
+                                        >
+                                            <option value="">Elegí recolector</option>
+                                            @foreach ($recolectores as $rec)
+                                                <option value="{{ $rec->id }}">{{ $rec->name }}</option>
+                                            @endforeach
+                                        </select>
 
-                                    <button
-                                        type="submit"
-                                        class="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700"
+                                        <button
+                                            type="submit"
+                                            class="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700"
+                                        >
+                                            Asignar
+                                        </button>
+                                    </form>
+                                @endif
+
+                                @if (in_array($solicitud->estado->value, ['pendiente', 'en_proceso'], true))
+                                    <form
+                                        action="{{ route('admin.solicitudes.rechazar', $solicitud) }}"
+                                        method="POST"
+                                        class="flex flex-wrap items-center gap-2"
                                     >
-                                        Guardar
-                                    </button>
-                                </form>
+                                        @csrf
+                                        @method('PATCH')
+
+                                        <input
+                                            type="text"
+                                            name="motivo"
+                                            required
+                                            maxlength="255"
+                                            placeholder="Motivo del rechazo"
+                                            aria-label="Motivo del rechazo"
+                                            class="w-40 rounded-lg border-gray-300 py-1.5 text-xs shadow-sm focus:border-red-400 focus:ring-red-400"
+                                        />
+                                        <button
+                                            type="submit"
+                                            class="rounded-lg border border-red-200 bg-red-50 px-3 py-1.5 text-xs font-medium text-red-700 hover:bg-red-100"
+                                        >
+                                            Rechazar
+                                        </button>
+                                    </form>
+                                @elseif ($solicitud->estado->value === 'rechazada')
+                                    <p class="text-xs text-red-700">Motivo: {{ $solicitud->motivo_rechazo }}</p>
+                                @elseif (! $solicitud->recolector)
+                                    <p class="text-xs text-gray-400">Sin acciones</p>
+                                @endif
                             </td>
                         </tr>
                     @empty
@@ -311,6 +256,10 @@
                 </tbody>
             </table>
         </div>
+    </div>
+
+    <div class="mt-6">
+        {{ $solicitudes->links() }}
     </div>
 </div>
 @endsection

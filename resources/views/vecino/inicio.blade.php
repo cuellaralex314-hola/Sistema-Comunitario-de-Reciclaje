@@ -3,116 +3,6 @@
 @section('title', 'Inicio del Vecino')
 
 @section('content')
-@php
-    $resumen = $resumen ?? [
-        'activas' => 2,
-        'completadas' => 5,
-        'puntos_verdes' => 5,
-        'publicaciones' => 8,
-    ];
-
-    $ultimasSolicitudes = $ultimasSolicitudes ?? [
-        [
-            'codigo' => 'SOL-0104',
-            'fecha' => '21/11/2026',
-            'turno' => 'Mañana (08:00 a 12:00)',
-            'direccion' => 'Av. 25 de Mayo 650 · B° Centro',
-            'recolector' => 'Sin asignar aún',
-            'estado' => 'Pendiente',
-            'materiales' => ['Plástico (PET / envases)', 'Papel y cartón', 'Vidrio'],
-        ],
-        [
-            'codigo' => 'SOL-0101',
-            'fecha' => '18/11/2026',
-            'turno' => 'Tarde (15:00 a 18:00)',
-            'direccion' => 'Av. 25 de Mayo 650 · B° Centro',
-            'recolector' => 'Carlos Gómez',
-            'estado' => 'Asignada',
-            'materiales' => ['Electrónicos pequeños', 'Metales / latas'],
-        ],
-        [
-            'codigo' => 'SOL-0096',
-            'fecha' => '12/11/2026',
-            'turno' => 'Mañana (08:00 a 12:00)',
-            'direccion' => 'Av. 25 de Mayo 650 · B° Centro',
-            'recolector' => 'Carlos Gómez',
-            'estado' => 'Completada',
-            'materiales' => ['Papel y cartón', 'Vidrio'],
-        ],
-    ];
-
-    $guiaCategorias = $guiaCategorias ?? [
-        [
-            'nombre' => 'Plástico (PET y envases)',
-            'tip' => 'Enjuagá botellas y envases, sacales la tapa y aplastalos para reducir volumen.',
-            'badge' => 'bg-green-100 text-green-800',
-        ],
-        [
-            'nombre' => 'Papel y cartón',
-            'tip' => 'Deben estar secos y limpios, sin restos de grasa o comida. Desarmá las cajas.',
-            'badge' => 'bg-amber-100 text-amber-800',
-        ],
-        [
-            'nombre' => 'Vidrio y aluminio',
-            'tip' => 'Botellas, frascos y latas limpios. Si hay vidrio roto, envolvelo en cartón.',
-            'badge' => 'bg-purple-100 text-purple-800',
-        ],
-        [
-            'nombre' => 'Electrónicos y pilas',
-            'tip' => 'Celulares en desuso, cables, cargadores y pilas en bolsa o caja cerrada.',
-            'badge' => 'bg-blue-100 text-blue-800',
-        ],
-    ];
-
-    $puntosDestacados = $puntosDestacados ?? [
-        [
-            'nombre' => 'Punto Verde Central (Plaza San Martín)',
-            'direccion' => 'Av. 25 de Mayo y Mitre',
-            'horario' => 'Lun a Sáb · 08:00 - 18:00 hs',
-            'categoria' => 'Plásticos y Papel',
-            'abierto' => true,
-        ],
-        [
-            'nombre' => 'Instituto Pedagógico Provincial (IPP)',
-            'direccion' => 'Av. Vilagi',
-            'horario' => 'Lun a Vie · 08:00 - 19:00 hs',
-            'categoria' => 'Electrónicos y Pilas',
-            'abierto' => true,
-        ],
-        [
-            'nombre' => 'Punto Verde Paseo Costanera',
-            'direccion' => 'Plaza de la Costanera, Formosa',
-            'horario' => 'Lun a Dom · 09:00 - 21:00 hs',
-            'categoria' => 'Vidrio y Aluminio',
-            'abierto' => true,
-        ],
-    ];
-
-    $publicacionesRecientes = $publicacionesRecientes ?? [
-        [
-            'titulo' => 'Jornada de Ecocanje este sábado en Plaza San Martín',
-            'autor' => 'Municipio · BarrioVerde',
-            'fecha' => 'Hace 2 horas',
-            'categoria' => 'Evento',
-            'extracto' => 'Traé tus botellas PET y cartón limpio y llevate plantines y bolsas reutilizables.',
-        ],
-        [
-            'titulo' => 'Tengo 3 cajas grandes de cartón listas para retirar o donar',
-            'autor' => 'María López · B° San Martín',
-            'fecha' => 'Ayer',
-            'categoria' => 'Oferta de material',
-            'extracto' => 'Están secas y plegadas, ideales para embalaje o reciclaje.',
-        ],
-        [
-            'titulo' => 'Nuevo contenedor de pilas y pequeños RAEE en el IPP',
-            'autor' => 'Equipo BarrioVerde',
-            'fecha' => 'Hace 3 días',
-            'categoria' => 'Novedad',
-            'extracto' => 'Ya podés acercar cargadores, cables y pilas de lunes a viernes de 08:00 a 19:00 hs.',
-        ],
-    ];
-@endphp
-
 <div class="space-y-8">
     {{-- Bienvenida y funciones del portal --}}
     <div class="bg-white rounded-2xl border border-gray-200 p-6 sm:p-8 shadow-sm">
@@ -120,10 +10,10 @@
             Portal del Vecino · Formosa
         </span>
         <h1 class="text-2xl sm:text-3xl font-bold text-gray-900">
-            ¡Hola, {{ auth()->user()->name ?? 'Juan' }}! Gestioná tus reciclables y aportes en el barrio
+            ¡Hola, {{ auth()->user()->name }}! Gestioná tus reciclables y aportes en el barrio
         </h1>
         <p class="mt-2 text-sm sm:text-base text-gray-600 max-w-3xl">
-            Desde este panel podés coordinar retiros a domicilio y revisar el estado de tus solicitudes, publicar materiales disponibles o novedades comunitarias, consultar cómo separar cada categoría y ubicar los puntos de recepción habilitados en la ciudad.
+            Desde este panel podés coordinar retiros a domicilio y revisar el estado de tus solicitudes, publicar materiales disponibles, consultar cómo separar cada categoría y ubicar los puntos de recepción habilitados en la ciudad.
         </p>
     </div>
 
@@ -150,7 +40,7 @@
         <div class="bg-white rounded-2xl border border-gray-200 p-5 shadow-sm">
             <p class="text-xs font-medium uppercase tracking-wider text-gray-500">Publicaciones Activas</p>
             <p class="mt-2 text-3xl font-bold text-purple-600">{{ $resumen['publicaciones'] }}</p>
-            <p class="mt-1 text-xs text-gray-500">Novedades e intercambios vecinales</p>
+            <p class="mt-1 text-xs text-gray-500">Tus materiales disponibles para retirar</p>
         </div>
     </div>
 
@@ -164,7 +54,7 @@
                     <p class="text-xs text-gray-500">Estado, turno y recolector asignado de tus últimos retiros</p>
                 </div>
                 <div class="flex flex-wrap items-center gap-3">
-                    <a href="{{ url('/solicitudes/nueva') }}"
+                    <a href="{{ route('solicitudes.create') }}"
                         class="inline-flex items-center justify-center px-3.5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700 transition shadow-sm">
                         + Nueva solicitud de retiro
                     </a>
@@ -172,37 +62,41 @@
             </div>
 
             <div class="divide-y divide-gray-100">
-                @foreach ($ultimasSolicitudes as $sol)
+                @forelse ($ultimasSolicitudes as $sol)
                     @php
-                        $estadoClasses = match($sol['estado']) {
-                            'Completada' => 'bg-emerald-100 text-emerald-800',
-                            'Asignada' => 'bg-blue-100 text-blue-800',
-                            default => 'bg-amber-100 text-amber-800',
+                        [$estadoTexto, $estadoClases] = match ($sol->estado) {
+                            \App\Enums\EstadoSolicitud::Pendiente => ['Pendiente', 'bg-amber-100 text-amber-800'],
+                            \App\Enums\EstadoSolicitud::EnProceso => ['Asignada', 'bg-blue-100 text-blue-800'],
+                            \App\Enums\EstadoSolicitud::Completada => ['Completada', 'bg-emerald-100 text-emerald-800'],
+                            \App\Enums\EstadoSolicitud::Cancelada => ['Cancelada', 'bg-gray-100 text-gray-700'],
+                            \App\Enums\EstadoSolicitud::Rechazada => ['Rechazada', 'bg-red-100 text-red-800'],
                         };
                     @endphp
                     <div class="py-4 first:pt-0 last:pb-0 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                         <div class="space-y-1.5">
                             <div class="flex flex-wrap items-center gap-2">
-                                <span class="text-sm font-bold text-gray-900">{{ $sol['codigo'] }}</span>
-                                <span class="text-xs text-gray-500">· {{ $sol['fecha'] }} · {{ $sol['turno'] }}</span>
+                                <span class="text-sm font-bold text-gray-900">SOL-{{ str_pad($sol->id, 4, '0', STR_PAD_LEFT) }}</span>
+                                <span class="text-xs text-gray-500">· {{ $sol->fecha_preferida->format('d/m/Y') }} · {{ ucfirst($sol->franja_horaria) }}</span>
                             </div>
                             <p class="text-xs text-gray-600">
-                                📍 {{ $sol['direccion'] }} · <span class="font-medium text-gray-700">Recolector:</span> {{ $sol['recolector'] }}
+                                📍 {{ $sol->direccion }}{{ $sol->barrio ? ' · B° '.$sol->barrio->nombre : '' }} · <span class="font-medium text-gray-700">Recolector:</span> {{ $sol->recolector?->name ?? 'Sin asignar' }}
                             </p>
                             <div class="flex flex-wrap gap-1.5 pt-0.5">
-                                @foreach ($sol['materiales'] as $mat)
+                                @foreach ($sol->materiales as $material)
                                     <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
-                                        {{ $mat }}
+                                        {{ $material->categoria->nombre }}
                                     </span>
                                 @endforeach
                             </div>
                         </div>
 
-                        <span class="self-start sm:self-center inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold {{ $estadoClasses }}">
-                            {{ $sol['estado'] }}
+                        <span class="self-start sm:self-center inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold {{ $estadoClases }}">
+                            {{ $estadoTexto }}
                         </span>
                     </div>
-                @endforeach
+                @empty
+                    <p class="py-8 text-center text-sm text-gray-500">Todavía no pediste ningún retiro.</p>
+                @endforelse
             </div>
         </div>
 
@@ -217,16 +111,18 @@
                 </div>
 
                 <div class="space-y-3">
-                    @foreach ($guiaCategorias as $cat)
+                    @forelse ($categorias as $categoria)
                         <div class="p-3 rounded-xl bg-gray-50 border border-gray-100">
-                            <span class="inline-block text-xs font-semibold px-2 py-0.5 rounded {{ $cat['badge'] }}">
-                                {{ $cat['nombre'] }}
+                            <span class="inline-block text-xs font-semibold px-2 py-0.5 rounded text-gray-800" style="background-color: {{ $categoria->color_hex }}22">
+                                {{ $categoria->nombre }}
                             </span>
                             <p class="text-xs text-gray-600 mt-1.5 leading-relaxed">
-                                {{ $cat['tip'] }}
+                                {{ $categoria->instrucciones_preparacion }}
                             </p>
                         </div>
-                    @endforeach
+                    @empty
+                        <p class="py-6 text-center text-sm text-gray-500">Todavía no hay categorías cargadas.</p>
+                    @endforelse
                 </div>
             </div>
         </div>
@@ -239,29 +135,39 @@
             <div class="flex items-center justify-between mb-4">
                 <div>
                     <h2 class="text-base font-semibold text-gray-900">Puntos de recepción habilitados</h2>
-                    <p class="text-xs text-gray-500">Centros cercanos donde podés llevar tus reciclables</p>
+                    <p class="text-xs text-gray-500">Centros donde podés llevar tus reciclables</p>
                 </div>
             </div>
 
             <div class="space-y-3">
-                @foreach ($puntosDestacados as $punto)
+                @forelse ($puntos as $punto)
                     <div class="p-3.5 rounded-xl border border-gray-100 bg-gray-50 flex items-start justify-between gap-3">
                         <div>
-                            <div class="flex items-center gap-2">
-                                <span class="text-xs font-semibold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800">
-                                    {{ $punto['categoria'] }}
-                                </span>
+                            <div class="flex flex-wrap items-center gap-1">
+                                @foreach ($punto->categorias as $categoria)
+                                    <span class="text-xs font-semibold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800">{{ $categoria->nombre }}</span>
+                                @endforeach
                             </div>
-                            <h3 class="text-sm font-semibold text-gray-900 mt-1.5">{{ $punto['nombre'] }}</h3>
-                            <p class="text-xs text-gray-600 mt-0.5">{{ $punto['direccion'] }}</p>
-                            <p class="text-xs text-gray-500 mt-1">🕒 {{ $punto['horario'] }}</p>
+                            <h3 class="text-sm font-semibold text-gray-900 mt-1.5">{{ $punto->nombre }}</h3>
+                            <p class="text-xs text-gray-600 mt-0.5">{{ $punto->direccion }}</p>
+                            <p class="text-xs text-gray-500 mt-1">🕒 {{ $punto->horario ?: 'Horario a confirmar' }}</p>
                         </div>
 
-                        <span class="shrink-0 text-xs font-semibold px-2.5 py-0.5 rounded-full {{ $punto['abierto'] ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700' }}">
-                            {{ $punto['abierto'] ? 'Abierto' : 'Cerrado' }}
+                        @php
+                            $abierto = $punto->estaAbierto();
+                        @endphp
+                        <span @class([
+                            'shrink-0 text-xs font-semibold px-2.5 py-0.5 rounded-full',
+                            'bg-gray-100 text-gray-600' => $abierto === null,
+                            'bg-green-100 text-green-700' => $abierto === true,
+                            'bg-red-100 text-red-700' => $abierto === false,
+                        ])>
+                            {{ $abierto === null ? 'Ver horario' : ($abierto ? 'Abierto' : 'Cerrado') }}
                         </span>
                     </div>
-                @endforeach
+                @empty
+                    <p class="py-6 text-center text-sm text-gray-500">Todavía no hay puntos de recepción cargados.</p>
+                @endforelse
             </div>
         </div>
 
@@ -270,10 +176,10 @@
             <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
                 <div>
                     <h2 class="text-base font-semibold text-gray-900">Publicaciones recientes</h2>
-                    <p class="text-xs text-gray-500">Novedades, campañas y ofertas de reciclables en tu barrio</p>
+                    <p class="text-xs text-gray-500">Últimos materiales ofrecidos por la comunidad</p>
                 </div>
                 <div class="flex flex-wrap items-center gap-3">
-                    <a href="{{ url('/publicaciones/nueva') }}"
+                    <a href="{{ route('publications.create') }}"
                         class="inline-flex items-center justify-center px-3.5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700 transition shadow-sm">
                         + Nueva publicación de material
                     </a>
@@ -281,19 +187,21 @@
             </div>
 
             <div class="divide-y divide-gray-100">
-                @foreach ($publicacionesRecientes as $pub)
+                @forelse ($publicaciones as $publicacion)
                     <div class="py-3.5 first:pt-0 last:pb-0">
                         <div class="flex items-center justify-between gap-2">
                             <span class="text-xs font-semibold px-2 py-0.5 rounded bg-purple-100 text-purple-800">
-                                {{ $pub['categoria'] }}
+                                {{ $publicacion->categoria->nombre }}
                             </span>
-                            <span class="text-xs text-gray-400">{{ $pub['fecha'] }}</span>
+                            <span class="text-xs text-gray-400">{{ $publicacion->created_at->locale('es')->diffForHumans() }}</span>
                         </div>
-                        <h3 class="text-sm font-semibold text-gray-900 mt-1.5">{{ $pub['titulo'] }}</h3>
-                        <p class="text-xs text-gray-600 mt-1 line-clamp-2">{{ $pub['extracto'] }}</p>
-                        <p class="text-xs text-gray-400 mt-1">Publicado por {{ $pub['autor'] }}</p>
+                        <h3 class="text-sm font-semibold text-gray-900 mt-1.5">{{ $publicacion->descripcion }}</h3>
+                        <p class="text-xs text-gray-600 mt-1">{{ (float) $publicacion->cantidad }} {{ $publicacion->unidad }}</p>
+                        <p class="text-xs text-gray-400 mt-1">Publicado por {{ $publicacion->vecino->name }}{{ $publicacion->vecino->barrio ? ' · B° '.$publicacion->vecino->barrio->nombre : '' }}</p>
                     </div>
-                @endforeach
+                @empty
+                    <p class="py-8 text-center text-sm text-gray-500">Todavía no hay materiales publicados.</p>
+                @endforelse
             </div>
         </div>
     </div>

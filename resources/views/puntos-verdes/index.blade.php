@@ -1,217 +1,7 @@
 @extends('layouts.app')
 
 @section('content')
-    @php
-        $puntosVerdes = [
-            [
-                'nombre' => 'Fuente de Aguas Danzantes de la Costanera Vuelta Fermoza',
-                'direccion' => 'Av. Costanera Vuelta Fermoza, Formosa',
-                'horario' => 'Lunes a Domingos: 08:00 - 21:00 hs',
-                'dias' => [0, 1, 2, 3, 4, 5, 6],
-                'abre' => '08:00',
-                'cierra' => '21:00',
-                'categoria' => 'Plásticos y PET',
-                'badge' => 'bg-green-100 text-green-800',
-                'lat' => -26.1732331,
-                'lng' => -58.1453882,
-                'zoom' => 16,
-            ],
-            [
-                'nombre' => 'Paseo Alma Verde',
-                'direccion' => 'Av. Costanera Vuelta Fermoza, Formosa',
-                'horario' => 'Martes a Domingos: 09:00 - 20:00 hs',
-                'dias' => [0, 2, 3, 4, 5, 6],
-                'abre' => '09:00',
-                'cierra' => '20:00',
-                'categoria' => 'Vidrio y Aluminio',
-                'badge' => 'bg-purple-100 text-purple-800',
-                'lat' => -26.1833707,
-                'lng' => -58.1625455,
-                'zoom' => 16,
-            ],
-            [
-                'nombre' => 'Parque Público "Paraíso de los Niños"',
-                'direccion' => 'Av. Néstor Kirchner y Los Pindó, Formosa',
-                'horario' => 'Lunes a Domingos: 08:00 - 19:00 hs',
-                'dias' => [0, 1, 2, 3, 4, 5, 6],
-                'abre' => '08:00',
-                'cierra' => '19:00',
-                'categoria' => 'Plásticos y Papel',
-                'badge' => 'bg-green-100 text-green-800',
-                'lat' => -26.185808,
-                'lng' => -58.2018955,
-                'zoom' => 15,
-            ],
-            [
-                'nombre' => 'Plaza Gral. San Martín',
-                'direccion' => 'Av. 25 de Mayo y José María Uriburu, Formosa',
-                'horario' => 'Lunes a Sábados: 08:00 - 18:00 hs',
-                'dias' => [1, 2, 3, 4, 5, 6],
-                'abre' => '08:00',
-                'cierra' => '18:00',
-                'categoria' => 'Multimaterial',
-                'badge' => 'bg-yellow-100 text-yellow-800',
-                'lat' => -26.1851624,
-                'lng' => -58.1742392,
-                'zoom' => 16,
-            ],
-            [
-                'nombre' => 'Reserva de Biosfera Laguna Oca y Herraduras del Río Paraguay',
-                'direccion' => 'Camino a Laguna Oca, Formosa',
-                'horario' => 'Miércoles a Domingos: 08:00 - 18:00 hs',
-                'dias' => [0, 3, 4, 5, 6],
-                'abre' => '08:00',
-                'cierra' => '18:00',
-                'categoria' => 'Orgánicos y Poda',
-                'badge' => 'bg-green-100 text-green-800',
-                'lat' => -26.1938344,
-                'lng' => -58.1705583,
-                'zoom' => 14,
-            ],
-            [
-                'nombre' => 'Catedral Nuestra Señora del Carmen',
-                'direccion' => 'Av. 25 de Mayo 314, Formosa',
-                'horario' => 'Lunes a Sábados: 08:30 - 18:00 hs',
-                'dias' => [1, 2, 3, 4, 5, 6],
-                'abre' => '08:30',
-                'cierra' => '18:00',
-                'categoria' => 'Papel y Cartón',
-                'badge' => 'bg-blue-100 text-blue-800',
-                'lat' => -26.1835177,
-                'lng' => -58.1675252,
-                'zoom' => 16,
-            ],
-            [
-                'nombre' => 'Museo Histórico y Regional "Juan Pablo Duffard"',
-                'direccion' => 'Av. 25 de Mayo y Belgrano, Formosa',
-                'horario' => 'Martes a Sábados: 08:30 - 17:30 hs',
-                'dias' => [2, 3, 4, 5, 6],
-                'abre' => '08:30',
-                'cierra' => '17:30',
-                'categoria' => 'Papel y Cartón',
-                'badge' => 'bg-blue-100 text-blue-800',
-                'lat' => -26.1824599,
-                'lng' => -58.1647514,
-                'zoom' => 16,
-            ],
-            [
-                'nombre' => 'Casa de la Artesanía',
-                'direccion' => 'San Martín 802, Formosa',
-                'horario' => 'Lunes a Sábados: 08:00 - 19:00 hs',
-                'dias' => [1, 2, 3, 4, 5, 6],
-                'abre' => '08:00',
-                'cierra' => '19:00',
-                'categoria' => 'Textiles y Cartón',
-                'badge' => 'bg-purple-100 text-purple-800',
-                'lat' => -26.1821122,
-                'lng' => -58.1637446,
-                'zoom' => 16,
-            ],
-            [
-                'nombre' => 'Peatonal Rivadavia',
-                'direccion' => 'Calle Rivadavia, Centro, Formosa',
-                'horario' => 'Lunes a Sábados: 08:30 - 19:30 hs',
-                'dias' => [1, 2, 3, 4, 5, 6],
-                'abre' => '08:30',
-                'cierra' => '19:30',
-                'categoria' => 'Plásticos y Metales',
-                'badge' => 'bg-yellow-100 text-yellow-800',
-                'lat' => -26.1809673,
-                'lng' => -58.1669889,
-                'zoom' => 16,
-            ],
-            [
-                'nombre' => 'Casa Libertad',
-                'direccion' => 'Mitre 556, Formosa',
-                'horario' => 'Lunes a Viernes: 08:00 - 17:00 hs',
-                'dias' => [1, 2, 3, 4, 5],
-                'abre' => '08:00',
-                'cierra' => '17:00',
-                'categoria' => 'Papel y Plásticos',
-                'badge' => 'bg-blue-100 text-blue-800',
-                'lat' => -26.1814318,
-                'lng' => -58.1717905,
-                'zoom' => 16,
-            ],
-            [
-                'nombre' => 'Plaza del República Argentina',
-                'direccion' => 'Plaza República Argentina, Formosa',
-                'horario' => 'Lunes a Domingos: 08:00 - 19:00 hs',
-                'dias' => [0, 1, 2, 3, 4, 5, 6],
-                'abre' => '08:00',
-                'cierra' => '19:00',
-                'categoria' => 'Multimaterial',
-                'badge' => 'bg-yellow-100 text-yellow-800',
-                'lat' => -26.1378567,
-                'lng' => -58.1647724,
-                'zoom' => 15,
-            ],
-            [
-                'nombre' => 'Parroquia Sagrada Familia',
-                'direccion' => 'Av. Soldado Formoseño en Malvinas y Ester Elías de Cánepa, Formosa',
-                'horario' => 'Martes a Domingos: 09:00 - 18:00 hs',
-                'dias' => [0, 2, 3, 4, 5, 6],
-                'abre' => '09:00',
-                'cierra' => '18:00',
-                'categoria' => 'Vidrio y Plásticos',
-                'badge' => 'bg-purple-100 text-purple-800',
-                'lat' => -26.1410404,
-                'lng' => -58.1593319,
-                'zoom' => 15,
-            ],
-            [
-                'nombre' => 'Hospital Distrito Sanitario N°8 Eva Peron',
-                'direccion' => 'Ana Esther de Cánepa 1225, B° Eva Perón, Formosa',
-                'horario' => 'Lunes a Viernes: 08:00 - 16:00 hs',
-                'dias' => [1, 2, 3, 4, 5],
-                'abre' => '08:00',
-                'cierra' => '16:00',
-                'categoria' => 'Medicamentos y Pilas',
-                'badge' => 'bg-red-100 text-red-800',
-                'lat' => -26.1411211,
-                'lng' => -58.1578164,
-                'zoom' => 15,
-            ],
-            [
-                'nombre' => 'Parque Acuático \'17 de Octubre\'',
-                'direccion' => 'Av. Pte. Raúl Ricardo Alfonsín, Zona Norte, Formosa',
-                'horario' => 'Miércoles a Domingos: 09:00 - 19:00 hs',
-                'dias' => [0, 3, 4, 5, 6],
-                'abre' => '09:00',
-                'cierra' => '19:00',
-                'categoria' => 'Plásticos y Aluminio',
-                'badge' => 'bg-green-100 text-green-800',
-                'lat' => -26.1425709,
-                'lng' => -58.1571039,
-                'zoom' => 15,
-            ],
-            [
-                'nombre' => 'Instituto Pedagógico Provincial (IPP)',
-                'direccion' => 'Av. Raúl Ricardo Alfonsín 1899 / Av. Vilagi, Formosa',
-                'horario' => 'Lunes a Viernes: 08:00 - 19:00 hs',
-                'dias' => [1, 2, 3, 4, 5],
-                'abre' => '08:00',
-                'cierra' => '19:00',
-                'categoria' => 'Electrónicos y Pilas',
-                'badge' => 'bg-blue-100 text-blue-800',
-                'lat' => -26.1446865,
-                'lng' => -58.1547871,
-                'zoom' => 15,
-            ],
-        ];
-
-        $ahora = now('America/Argentina/Cordoba');
-        $diaActual = $ahora->dayOfWeek;
-        $horaActual = $ahora->format('H:i');
-
-        $puntosVerdes = array_map(static function (array $punto) use ($diaActual, $horaActual): array {
-            $punto['abierto'] = in_array($diaActual, $punto['dias'], true)
-                && $horaActual >= $punto['abre']
-                && $horaActual < $punto['cierra'];
-
-            return $punto;
-        }, $puntosVerdes);
-    @endphp
+    {{-- $puntosVerdes viene de PuntoVerdeController: puntos activos cargados por el administrador. --}}
 
     <!-- Leaflet CSS -->
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
@@ -251,16 +41,32 @@
                     </h2>
 
                     <div class="space-y-4 max-h-80 overflow-y-auto pr-1 sm:max-h-[540px]">
+                        @if ($puntosVerdes->isEmpty())
+                            <p class="rounded-lg border border-dashed border-gray-300 p-6 text-center text-sm text-gray-500">
+                                Todavía no hay puntos verdes cargados.
+                            </p>
+                        @endif
                         @foreach ($puntosVerdes as $punto)
                             <div data-map-point data-lat="{{ $punto['lat'] }}" data-lng="{{ $punto['lng'] }}" data-zoom="{{ $punto['zoom'] }}"
                                 class="p-3.5 rounded-lg border border-gray-100 bg-gray-50 hover:bg-green-50 transition cursor-pointer shadow-2xs">
-                                <div class="flex items-center justify-between gap-2">
-                                    <span class="text-xs font-semibold px-2 py-0.5 {{ $punto['badge'] }} rounded">
-                                        {{ $punto['categoria'] }}
-                                    </span>
-                                    <span class="text-xs font-medium {{ $punto['abierto'] ? 'text-green-600' : 'text-red-500' }}">
-                                        {{ $punto['abierto'] ? 'Abierto' : 'Cerrado' }}
-                                    </span>
+                                <div class="flex items-start justify-between gap-2">
+                                    <div class="flex flex-wrap gap-1">
+                                        @forelse ($punto['categorias'] as $categoria)
+                                            <span class="text-xs font-semibold px-2 py-0.5 rounded bg-green-100 text-green-800"
+                                                @if ($categoria['color']) style="background-color: {{ $categoria['color'] }}22; color: {{ $categoria['color'] }}" @endif>
+                                                {{ $categoria['nombre'] }}
+                                            </span>
+                                        @empty
+                                            <span class="text-xs font-semibold px-2 py-0.5 rounded bg-gray-100 text-gray-600">Multimaterial</span>
+                                        @endforelse
+                                    </div>
+                                    @if ($punto['abierto'] === null)
+                                        <span class="shrink-0 text-xs font-medium text-gray-500">Ver horario</span>
+                                    @else
+                                        <span class="shrink-0 text-xs font-medium {{ $punto['abierto'] ? 'text-green-600' : 'text-red-500' }}">
+                                            {{ $punto['abierto'] ? 'Abierto' : 'Cerrado' }}
+                                        </span>
+                                    @endif
                                 </div>
                                 <h3 class="font-medium text-gray-900 mt-1">{{ $punto['nombre'] }}</h3>
                                 <p data-point-address class="text-xs text-gray-600 mt-0.5">{{ $punto['direccion'] }}</p>
@@ -366,6 +172,10 @@
                 contadorPuntos.textContent = pointCards.length;
             }
             const markers = [];
+            // Escapa el texto antes de meterlo en el popup (los datos los carga el admin).
+            const escapar = (texto) => texto.replace(/[&<>"']/g, (c) => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            })[c]);
 
             pointCards.forEach(card => {
                 const lat = Number(card.dataset.lat);
@@ -375,7 +185,7 @@
                 const hours = card.querySelector('[data-point-hours]').textContent.trim();
                 const marker = L.marker([lat, lng]).addTo(map);
 
-                marker.bindPopup(`<b>${title}</b><br>${address}<br><small>${hours}</small>`);
+                marker.bindPopup(`<b>${escapar(title)}</b><br>${escapar(address)}<br><small>${escapar(hours)}</small>`);
                 markers.push(marker);
                 card.addEventListener('click', () => {
                     map.setView([lat, lng], Number(card.dataset.zoom) || 15);
@@ -385,6 +195,9 @@
 
             if (markers.length > 0) {
                 map.fitBounds(L.featureGroup(markers).getBounds().pad(0.1), { maxZoom: 14 });
+            } else {
+                // Sin puntos: se centra en Formosa capital.
+                map.setView([-26.1849, -58.1731], 13);
             }
 
             // Forzar actualización del tamaño del mapa
