@@ -25,6 +25,15 @@ class SolicitudRetiroPolicy
             || $this->esElRecolector($user, $solicitud);
     }
 
+    /**
+     * Crear una solicitud (T36): quien puede publicar materiales (vecinos).
+     * El permiso materiales.publicar ya dice "Publicar materiales y crear solicitudes".
+     */
+    public function create(User $user): bool
+    {
+        return $user->tienePermiso('materiales.publicar');
+    }
+
     /** Asignar un recolector: solo quien gestiona solicitudes (admin). */
     public function asignar(User $user, SolicitudRetiro $solicitud): bool
     {

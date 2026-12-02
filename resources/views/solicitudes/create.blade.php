@@ -39,12 +39,6 @@
         </a>
     </div>
 
-    @if (session('status'))
-        <div class="mb-6 rounded-lg border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-800">
-            {{ session('status') }}
-        </div>
-    @endif
-
     @if ($errors->any())
         <div class="mb-6 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700">
             <p class="font-semibold">Revisá los campos obligatorios antes de enviar:</p>
@@ -69,45 +63,56 @@
                 <span class="block text-sm font-medium text-gray-700">
                     Materiales a retirar <span class="text-red-500">*</span>
                 </span>
-                <p class="text-xs text-gray-500">Seleccioná uno o más tipos de residuos limpios y secos.</p>
+                <p class="text-xs text-gray-500">Elegí cuáles de tus publicaciones disponibles querés que pasen a buscar.</p>
 
                 @php
-                    $materiales = ['Plástico (PET / envases)', 'Papel y cartón', 'Vidrio', 'Metales / latas', 'Electrónicos pequeños', 'Aceite vegetal usado'];
-                    $seleccionados = old('materiales', []);
+                    $seleccionados = array_map('intval', (array) old('materiales', []));
                 @endphp
 
-                <div class="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-                    @foreach ($materiales as $material)
-                        <label class="flex cursor-pointer items-center gap-2.5 rounded-lg border border-gray-200 px-3.5 py-2.5 text-sm text-gray-700 transition hover:border-emerald-300 hover:bg-emerald-50/40">
-                            <input
-                                type="checkbox"
-                                name="materiales[]"
-                                value="{{ $material }}"
-                                @checked(in_array($material, $seleccionados))
-                                class="rounded border-gray-300 text-emerald-600 focus:ring-emerald-500"
-                            />
-                            <span>{{ $material }}</span>
-                        </label>
-                    @endforeach
-                </div>
+                @if ($materiales->isEmpty())
+                    <div class="mt-3 rounded-lg border border-dashed border-amber-300 bg-amber-50 p-4 text-sm text-amber-800">
+                        No tenés materiales disponibles para retirar.
+                        <a href="{{ route('publications.create') }}" class="font-semibold underline">Publicá un material</a>
+                        y después volvé a pedir el retiro.
+                    </div>
+                @else
+                    <div class="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                        @foreach ($materiales as $material)
+                            <label class="flex cursor-pointer items-start gap-2.5 rounded-lg border border-gray-200 px-3.5 py-2.5 text-sm text-gray-700 transition hover:border-emerald-300 hover:bg-emerald-50/40">
+                                <input
+                                    type="checkbox"
+                                    name="materiales[]"
+                                    value="{{ $material->id }}"
+                                    @checked(in_array($material->id, $seleccionados, true))
+                                    class="mt-0.5 rounded border-gray-300 text-emerald-600 focus:ring-emerald-500"
+                                />
+                                <span>
+                                    <span class="block font-medium">{{ $material->categoria?->nombre ?? 'Sin categoría' }}</span>
+                                    <span class="block text-xs text-gray-500">
+                                        {{ $material->descripcion }} · {{ rtrim(rtrim(number_format((float) $material->cantidad, 2, ',', '.'), '0'), ',') }} {{ $material->unidad }}
+                                    </span>
+                                </span>
+                            </label>
+                        @endforeach
+                    </div>
+                @endif
             </div>
 
             <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
-                    <label for="peso_aproximado" class="block text-sm font-medium text-gray-700">
-                        Volumen / peso estimado <span class="text-red-500">*</span>
+                    <label for="fecha_preferida" class="block text-sm font-medium text-gray-700">
+                        Fecha preferida <span class="text-red-500">*</span>
                     </label>
-                    <select
-                        id="peso_aproximado"
-                        name="peso_aproximado"
+                    <input
+                        type="date"
+                        id="fecha_preferida"
+                        name="fecha_preferida"
+                        value="{{ old('fecha_preferida', now()->addDay()->toDateString()) }}"
+                        min="{{ now()->toDateString() }}"
+                        max="{{ now()->addDays(60)->toDateString() }}"
                         required
                         class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-emerald-500 focus:ring-emerald-500 sm:text-sm"
-                    >
-                        <option value="">Seleccioná una opción</option>
-                        <option value="liviano_hasta_5kg" @selected(old('peso_aproximado') === 'liviano_hasta_5kg')>Liviano (1 a 2 bolsas / hasta 5 kg)</option>
-                        <option value="mediano_5_15kg" @selected(old('peso_aproximado') === 'mediano_5_15kg')>Mediano (3 a 5 bolsas / 5 a 15 kg)</option>
-                        <option value="grande_mas_15kg" @selected(old('peso_aproximado') === 'grande_mas_15kg')>Grande / volumen alto (más de 15 kg)</option>
-                    </select>
+                    />
                 </div>
 
                 <div>
@@ -121,38 +126,42 @@
                         class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-emerald-500 focus:ring-emerald-500 sm:text-sm"
                     >
                         <option value="">Seleccioná un turno</option>
-                        <option value="manana_08_12" @selected(old('franja_horaria') === 'manana_08_12')>Mañana (08:00 a 12:00)</option>
-                        <option value="tarde_13_17" @selected(old('franja_horaria') === 'tarde_13_17')>Siesta / Tarde (13:00 a 17:00)</option>
-                        <option value="noche_17_20" @selected(old('franja_horaria') === 'noche_17_20')>Última hora (17:00 a 20:00)</option>
+                        <option value="mañana" @selected(old('franja_horaria') === 'mañana')>Mañana</option>
+                        <option value="tarde" @selected(old('franja_horaria') === 'tarde')>Tarde</option>
                     </select>
                 </div>
             </div>
 
             <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
-                    <label for="barrio" class="block text-sm font-medium text-gray-700">
-                        Barrio <span class="text-red-500">*</span>
+                    <label for="barrio_id" class="block text-sm font-medium text-gray-700">
+                        Barrio
                     </label>
-                    <input
-                        type="text"
-                        id="barrio"
-                        name="barrio"
-                        value="{{ old('barrio') }}"
-                        required
-                        placeholder="Ej. Barrio San Martín"
+                    <select
+                        id="barrio_id"
+                        name="barrio_id"
                         class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-emerald-500 focus:ring-emerald-500 sm:text-sm"
-                    />
+                    >
+                        <option value="">Seleccioná tu barrio</option>
+                        @foreach ($barrios as $barrio)
+                            <option value="{{ $barrio->id }}" @selected((int) old('barrio_id', $barrioDelVecino) === $barrio->id)>
+                                {{ $barrio->nombre }}
+                            </option>
+                        @endforeach
+                    </select>
                 </div>
 
                 <div>
                     <label for="telefono_contacto" class="block text-sm font-medium text-gray-700">
-                        Teléfono de contacto
+                        Teléfono de contacto <span class="text-red-500">*</span>
                     </label>
                     <input
                         type="text"
                         id="telefono_contacto"
                         name="telefono_contacto"
-                        value="{{ old('telefono_contacto') }}"
+                        value="{{ old('telefono_contacto', auth()->user()->telefono ?? '') }}"
+                        required
+                        maxlength="30"
                         placeholder="Ej. 3704-000000"
                         class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-emerald-500 focus:ring-emerald-500 sm:text-sm"
                     />
@@ -167,8 +176,9 @@
                     type="text"
                     id="direccion"
                     name="direccion"
-                    value="{{ old('direccion') }}"
+                    value="{{ old('direccion', auth()->user()->direccion ?? '') }}"
                     required
+                    maxlength="150"
                     placeholder="Calle, altura, manzana/casa o referencia"
                     class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-emerald-500 focus:ring-emerald-500 sm:text-sm"
                 />
@@ -182,6 +192,7 @@
                     id="observaciones"
                     name="observaciones"
                     rows="3"
+                    maxlength="255"
                     placeholder="Ej. Tocar timbre en reja verde, bolsas dejadas en el porche..."
                     class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-emerald-500 focus:ring-emerald-500 sm:text-sm"
                 >{{ old('observaciones') }}</textarea>
@@ -235,12 +246,13 @@
             <div class="space-y-2 border-t border-gray-100 pt-4">
                 <button
                     type="submit"
-                    class="w-full rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                    @disabled($materiales->isEmpty())
+                    class="w-full rounded-lg bg-emerald-600 disabled:cursor-not-allowed disabled:opacity-50 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-500"
                 >
                     Enviar solicitud de retiro
                 </button>
                 <a
-                    href="{{ url('/') }}"
+                    href="{{ route('solicitudes.index') }}"
                     class="block w-full rounded-lg border border-gray-300 px-4 py-2 text-center text-sm font-medium text-gray-700 hover:bg-gray-50"
                 >
                     Cancelar

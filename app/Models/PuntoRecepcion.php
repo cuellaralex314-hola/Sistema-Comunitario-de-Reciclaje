@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\HorarioPunto;
 use Database\Factories\PuntoRecepcionFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -33,6 +34,12 @@ class PuntoRecepcion extends Model
             'longitud' => 'decimal:7',
             'activo' => 'boolean',
         ];
+    }
+
+    /** Con la hora de Formosa; null si el horario cargado no se puede interpretar. */
+    public function estaAbierto(): ?bool
+    {
+        return HorarioPunto::estaAbierto($this->horario, now('America/Argentina/Cordoba'));
     }
 
     public function barrio(): BelongsTo

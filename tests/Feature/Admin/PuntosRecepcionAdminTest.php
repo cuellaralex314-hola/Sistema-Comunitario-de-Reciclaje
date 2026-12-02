@@ -113,7 +113,8 @@ class PuntosRecepcionAdminTest extends TestCase
 
     public function test_rechaza_una_categoria_inexistente(): void
     {
-        $categoriaIdInexistente = (CategoriaResiduo::max('id') ?? 0) + 1;
+        // Un id fijo muy alto: max('id') + 1 chocaba con la categoría que crea datosPunto().
+        $categoriaIdInexistente = 999999;
 
         $this->actingAs(User::factory()->admin()->create())
             ->post(route('admin.puntos-verdes.store'), $this->datosPunto([
