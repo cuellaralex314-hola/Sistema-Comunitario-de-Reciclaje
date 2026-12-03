@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-       Schema::table('users', function (Blueprint $table) {
+        Schema::table('users', function (Blueprint $table) {
             $table->foreignId('rol_id')->after('id')->constrained('roles')->restrictOnDelete();
             $table->foreignId('barrio_id')->nullable()->after('rol_id')->constrained('barrios')->nullOnDelete();
             $table->string('apellido', 80)->nullable()->after('name');

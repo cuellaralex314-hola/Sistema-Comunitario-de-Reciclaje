@@ -2,6 +2,4 @@
 
 namespace App\Http\Requests\Admin;
 
-class StorePuntoRecepcionRequest extends PuntoRecepcionDataRequest
-{
-}
+class StorePuntoRecepcionRequest extends PuntoRecepcionDataRequest {}

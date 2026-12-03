@@ -7,15 +7,20 @@ use App\Models\PuntoRecepcion;
 use Illuminate\View\View;
 
 /**
- * Portada pública: categorías y puntos verdes activos de la base.
+ * Portada pública: guía de categorías (tarjetas que giran) y puntos verdes
+ * activos, todo leído de la base.
  */
 class InicioController extends Controller
 {
     public function __invoke(): View
     {
+        $categorias = CategoriaResiduo::query()->where('activo', true)->orderBy('id');
+
         return view('home', [
-            'categorias' => CategoriaResiduo::query()->where('activo', true)->orderBy('id')->limit(4)->get(),
-            'puntos' => PuntoRecepcion::query()->where('activo', true)->orderBy('nombre')->limit(4)->get(),
+            // La portada muestra 8 tarjetas; el resto está en la guía completa.
+            'categorias' => (clone $categorias)->limit(8)->get(),
+            'totalCategorias' => $categorias->count(),
+            'puntos' => PuntoRecepcion::query()->where('activo', true)->orderBy('nombre')->get(),
         ]);
     }
 }

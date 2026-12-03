@@ -3,48 +3,26 @@
 @section('title', 'Guía de Categorías de Reciclaje')
 
 @section('content')
-@php
-    // Ícono de cada tarjeta según el slug; las categorías sin ícono propio usan ♻️.
-    $iconos = [
-        'plasticos' => '♻️',
-        'papel-carton' => '📦',
-        'vidrio' => '🍾',
-        'metales' => '🥫',
-        'organicos' => '🌿',
-        'electronicos-pilas' => '🔌',
-        'aceite-vegetal' => '🫗',
-        'tetra-brik' => '🧃',
-        'telgopor' => '🧊',
-        'bolsas-film' => '🛍️',
-        'textiles' => '👕',
-        'madera-poda' => '🪵',
-        'neumaticos' => '🛞',
-        'medicamentos' => '💊',
-    ];
-@endphp
+<div class="space-y-10 py-4">
+    {{-- Encabezado con buscador --}}
+    <div class="mx-auto max-w-3xl space-y-5 text-center">
+        <p class="inline-block -rotate-2 rounded-lg bg-tinta px-3 py-1.5 text-xs font-extrabold tracking-widest text-lima uppercase">Guía completa</p>
+        <h1 class="text-4xl leading-none font-black tracking-[-0.04em] sm:text-6xl">Guía de Categorías y Residuos</h1>
+        <p class="text-lg text-suave">Buscá un material y fijate en qué bolsa va, cómo prepararlo y dónde llevarlo.</p>
 
-<div class="space-y-8">
-    <div class="text-center max-w-2xl mx-auto space-y-4">
-        <h1 class="text-3xl font-bold text-gray-900">Guía de Categorías y Residuos</h1>
-        <p class="text-gray-600">Consulta los materiales aceptados, sus condiciones de entrega y ubica cómo clasificarlos.</p>
-
-        <form id="form-buscar-categoria" method="GET" action="{{ route('categories.index') }}" class="flex gap-2 max-w-lg mx-auto pt-2">
-            <input
-                id="input-buscar-categoria"
-                type="text"
-                name="search"
-                placeholder="Buscar material (ej. botellas, cartón, pilas)..."
-                value="{{ $search }}"
-                class="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500"
-            >
-            <button type="submit" class="bg-green-600 hover:bg-green-700 text-white font-medium px-6 py-2 rounded-lg transition">
-                Buscar
-            </button>
+        <form id="form-buscar-categoria" method="GET" action="{{ route('categories.index') }}" role="search" class="mx-auto flex max-w-xl gap-3 pt-2">
+            <label for="input-buscar-categoria" class="sr-only">Buscar material</label>
+            <input id="input-buscar-categoria" type="text" name="search" value="{{ $search }}"
+                placeholder="Ej. botellas, cartón, pilas…" class="campo flex-1">
+            <button type="submit" class="btn-cartel bg-marca text-white hover:bg-marca-oscuro">Buscar</button>
         </form>
+        @if ($search !== '')
+            <a href="{{ route('categories.index') }}" class="inline-block font-bold underline underline-offset-4 hover:text-marca">Ver todas las categorías</a>
+        @endif
     </div>
 
     @if ($categorias->isEmpty())
-        <p role="status" class="text-center text-gray-600">
+        <p role="status" class="cartel mx-auto max-w-xl p-6 text-center font-semibold">
             @if ($search !== '')
                 No se encontraron categorías ni artículos para «{{ $search }}».
             @else
@@ -53,48 +31,55 @@
         </p>
     @endif
 
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+    <div class="grid grid-cols-1 gap-7 md:grid-cols-2 lg:grid-cols-3">
         @foreach ($categorias as $categoria)
-            <article class="tarjeta-categoria bg-white rounded-lg shadow-sm border border-gray-100 p-6 space-y-3">
-                <div class="w-12 h-12 rounded-lg flex items-center justify-center font-bold text-xl"
-                    style="background-color: {{ $categoria->color_hex }}33" aria-hidden="true">
-                    {{ $iconos[$categoria->slug] ?? '♻️' }}
+            <article class="tarjeta-categoria cartel flex flex-col overflow-hidden transition duration-150 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-cartel-lg">
+                {{-- Franja de color de la categoría --}}
+                <div class="flex items-end justify-between gap-3 border-b-2 border-tinta p-5"
+                    style="background-color: {{ $categoria->color_hex ?? '#D8F26B' }}">
+                    <h2 class="text-2xl leading-tight font-black">{{ $categoria->nombre }}</h2>
+                    <span class="text-5xl leading-none font-black opacity-80" aria-hidden="true">{{ mb_substr($categoria->nombre, 0, 1) }}</span>
                 </div>
 
-                <h3 class="text-xl font-semibold text-gray-800">{{ $categoria->nombre }}</h3>
+                <div class="flex flex-1 flex-col gap-4 p-5">
+                    @if ($categoria->descripcion)
+                        <p class="text-suave">{{ $categoria->descripcion }}</p>
+                    @endif
 
-                @if ($categoria->descripcion)
-                    <p class="text-sm text-gray-600">{{ $categoria->descripcion }}</p>
-                @endif
+                    @if ($categoria->instrucciones_preparacion)
+                        <div class="rounded-xl border-2 border-tinta bg-lima p-3 text-sm">
+                            <strong class="font-extrabold">Cómo prepararlo:</strong> {{ $categoria->instrucciones_preparacion }}
+                        </div>
+                    @endif
 
-                @if ($categoria->instrucciones_preparacion)
-                    <div class="text-gray-800 p-3 rounded-md text-xs" style="background-color: {{ $categoria->color_hex }}20">
-                        <strong>Condición:</strong> {{ $categoria->instrucciones_preparacion }}
-                    </div>
-                @endif
+                    @if ($categoria->articulos->isNotEmpty())
+                        <div>
+                            <h3 class="mb-2 text-sm font-extrabold tracking-wider uppercase">Qué va acá</h3>
+                            <ul class="flex flex-wrap gap-1.5">
+                                @foreach ($categoria->articulos as $articulo)
+                                    <li class="rounded-md bg-papel px-2 py-1 text-sm font-semibold">{{ $articulo->nombre }}</li>
+                                @endforeach
+                            </ul>
+                        </div>
+                    @endif
 
-                @if ($categoria->articulos->isNotEmpty())
-                    <ul class="list-disc pl-5 text-sm text-gray-700">
-                        @foreach ($categoria->articulos as $articulo)
-                            <li>{{ $articulo->nombre }}</li>
-                        @endforeach
-                    </ul>
-                @endif
-
-                @if ($categoria->puntosRecepcion->isNotEmpty())
-                    <div class="space-y-2">
-                        <h4 class="text-sm font-semibold text-gray-800">Puntos de recepción</h4>
-                        @foreach ($categoria->puntosRecepcion as $punto)
-                            <div class="text-sm text-gray-600">
-                                <p class="font-medium text-gray-800">{{ $punto->nombre }}</p>
-                                <p>{{ $punto->direccion }}</p>
-                                @if ($punto->horario)
-                                    <p>{{ $punto->horario }}</p>
-                                @endif
+                    @if ($categoria->puntosRecepcion->isNotEmpty())
+                        <div class="mt-auto border-t-2 border-dashed border-tinta/25 pt-4">
+                            <h3 class="mb-2 text-sm font-extrabold tracking-wider uppercase">Puntos de recepción</h3>
+                            <div class="space-y-2.5">
+                                @foreach ($categoria->puntosRecepcion as $punto)
+                                    <div class="text-sm">
+                                        <p class="font-bold">{{ $punto->nombre }}</p>
+                                        <p class="text-suave">{{ $punto->direccion }}</p>
+                                        @if ($punto->horario)
+                                            <p class="text-suave">{{ $punto->horario }}</p>
+                                        @endif
+                                    </div>
+                                @endforeach
                             </div>
-                        @endforeach
-                    </div>
-                @endif
+                        </div>
+                    @endif
+                </div>
             </article>
         @endforeach
     </div>

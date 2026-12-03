@@ -32,6 +32,7 @@ class LoginTest extends TestCase
 
         $this->assertAuthenticatedAs($this->laura());
     }
+
     public function test_el_admin_va_a_su_panel_despues_del_login(): void
     {
         $this->post('/login', ['email' => 'admin@reciclaje.test', 'password' => 'password'])
@@ -43,6 +44,7 @@ class LoginTest extends TestCase
         $this->post('/login', ['email' => 'coop@reciclaje.test', 'password' => 'password'])
             ->assertRedirect(route('recolector.retiros.index'));
     }
+
     public function test_el_email_no_distingue_mayusculas(): void
     {
         $this->post('/login', ['email' => 'Laura@Reciclaje.TEST', 'password' => 'password']);
