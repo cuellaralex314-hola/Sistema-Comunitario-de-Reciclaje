@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Materiales;
 
+use App\Models\Material;
 use App\Models\Rol;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -24,7 +25,7 @@ class MaterialPolicyTest extends TestCase
     {
         parent::setUp();
 
-        if (! class_exists(\App\Models\Material::class)) {
+        if (! class_exists(Material::class)) {
             $this->markTestSkipped('Falta el modelo Material (T07/T08).');
         }
     }
@@ -39,7 +40,7 @@ class MaterialPolicyTest extends TestCase
 
     private function material(int $duenio, string $estado)
     {
-        $material = new \App\Models\Material;
+        $material = new Material;
         $material->forceFill(['user_id' => $duenio, 'estado' => $estado]);
 
         return $material;

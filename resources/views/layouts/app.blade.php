@@ -8,27 +8,22 @@
     <title>{{ config('app.name', 'BarrioVerde') }}@hasSection('title') - @yield('title')@endif</title>
 
     <link rel="preconnect" href="https://fonts.bunny.net">
-    <link href="https://fonts.bunny.net/css?family=figtree:400,500,600&display=swap" rel="stylesheet" />
+    <link href="https://fonts.bunny.net/css?family=archivo:400,500,600,700,800,900&display=swap" rel="stylesheet" />
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @stack('styles')
 </head>
-<body class="font-sans antialiased bg-gray-100 text-gray-800 flex flex-col min-h-screen">
+<body class="font-sans antialiased bg-papel text-tinta flex flex-col min-h-screen">
 
-    <header class="bg-white shadow">
+    <header class="sticky top-0 z-40 border-b-2 border-tinta bg-papel">
         @include('layouts.navigation')
-
-        @auth
-            <div class="container mx-auto px-4 sm:px-6 lg:px-8 py-2 flex justify-end border-t border-gray-100">
-                @include('partials.notificaciones-campana')
-            </div>
-        @endauth
     </header>
 
     <main class="flex-grow container mx-auto px-4 sm:px-6 lg:px-8 py-8">
         @if (session('status'))
             <div id="flash-status-alert"
-                class="mb-4 p-4 bg-green-100 border border-green-400 text-green-700 rounded-lg transition-opacity duration-500">
+                role="status"
+                class="mb-6 rounded-xl border-2 border-tinta bg-lima p-4 font-semibold shadow-cartel-sm transition-opacity duration-500">
                 {{ session('status') }}
             </div>
 
@@ -45,9 +40,10 @@
         @yield('content')
     </main>
 
-    <footer class="bg-white border-t border-gray-200 py-4 text-center text-sm text-gray-600">
-        <div class="container mx-auto px-4">
-            <p>&copy; {{ date('Y') }} Sistema Comunitario de Gestión y Reciclaje de Residuos. Todos los derechos reservados.</p>
+    <footer class="bg-tinta text-papel">
+        <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-8 sm:px-6 lg:px-8">
+            <p class="text-2xl font-black tracking-tight">BarrioVerde</p>
+            <p class="text-sm text-papel/80">&copy; {{ date('Y') }} Sistema Comunitario de Gestión y Reciclaje de Residuos · TUP UTN Formosa</p>
         </div>
     </footer>
 

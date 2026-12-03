@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\EstadisticaController;
 use App\Http\Controllers\Admin\PanelController;
 use App\Http\Controllers\Admin\PuntoRecepcionController;
 use App\Http\Controllers\Admin\SolicitudController;
@@ -9,13 +10,12 @@ use App\Http\Controllers\Auth\RegistroController;
 use App\Http\Controllers\CategoriaResiduoController;
 use App\Http\Controllers\InicioController;
 use App\Http\Controllers\MaterialController;
+use App\Http\Controllers\NotificacionController;
 use App\Http\Controllers\PuntoVerdeController;
 use App\Http\Controllers\Recolector\RetiroController;
 use App\Http\Controllers\Vecino\InicioController as InicioVecinoController;
 use App\Http\Controllers\Vecino\SolicitudController as SolicitudVecinoController;
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\NotificacionController;
-use App\Http\Controllers\Admin\EstadisticaController;
 
 Route::get('/', InicioController::class)->name('home');
 
@@ -30,7 +30,7 @@ Route::middleware('guest')->group(function () {
 Route::redirect('/estadisticas', '/admin/estadisticas')->name('estadisticas');
 
 Route::middleware('auth')->group(function () {
-        // Notificaciones (REC-47): cada usuario solo abre las suyas.
+    // Notificaciones (REC-47): cada usuario solo abre las suyas.
     Route::get('/notificaciones/{id}/abrir', [NotificacionController::class, 'abrir'])->name('notificaciones.abrir');
     Route::post('/notificaciones/leer-todas', [NotificacionController::class, 'leerTodas'])->name('notificaciones.leer-todas');
     Route::post('/logout', [LoginController::class, 'destroy'])->name('logout');

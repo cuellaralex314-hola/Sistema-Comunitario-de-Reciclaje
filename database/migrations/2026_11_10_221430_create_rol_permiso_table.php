@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-                Schema::create('rol_permiso', function (Blueprint $table) {
+        Schema::create('rol_permiso', function (Blueprint $table) {
             $table->foreignId('rol_id')->constrained('roles')->cascadeOnDelete();
             $table->foreignId('permiso_id')->constrained('permisos')->cascadeOnDelete();
             $table->primary(['rol_id', 'permiso_id']);
