@@ -3,54 +3,61 @@
 @section('title', 'Panel de administración')
 
 @section('content')
-<div class="bg-white shadow-sm sm:rounded-lg p-6">
-    <h1 class="text-2xl font-bold text-gray-900 mb-1">Panel de administración</h1>
-    <p class="text-gray-600 mb-4">Solo el administrador puede ver esta sección.</p>
-
+<div class="mx-auto max-w-7xl py-4">
     @include('admin.partials.menu')
 
-    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
-        <div class="border border-gray-200 rounded-lg p-4">
-            <p class="text-sm text-gray-500">Usuarios registrados</p>
-            <p class="text-3xl font-bold text-gray-900">{{ $totalUsuarios }}</p>
+    <div class="mb-8">
+        <p class="mb-3 inline-block -rotate-2 rounded-lg bg-tinta px-3 py-1.5 text-xs font-extrabold tracking-widest text-lima uppercase">Administración</p>
+        <h1 class="text-4xl leading-none font-black tracking-[-0.04em] sm:text-5xl">Panel de administración</h1>
+        <p class="mt-3 text-lg text-suave">Solo el administrador puede ver esta sección.</p>
+    </div>
+
+    <div class="mb-8 grid grid-cols-1 gap-5 sm:grid-cols-3">
+        <div class="cartel p-5">
+            <p class="text-sm font-extrabold tracking-wider uppercase">Usuarios registrados</p>
+            <p class="mt-2 text-5xl leading-none font-black">{{ $totalUsuarios }}</p>
         </div>
-        <div class="border border-gray-200 rounded-lg p-4">
-            <p class="text-sm text-gray-500">Usuarios activos</p>
-            <p class="text-3xl font-bold text-green-700">{{ $usuariosActivos }}</p>
+        <div class="rounded-[22px] border-2 border-tinta bg-lima p-5 shadow-cartel">
+            <p class="text-sm font-extrabold tracking-wider uppercase">Usuarios activos</p>
+            <p class="mt-2 text-5xl leading-none font-black">{{ $usuariosActivos }}</p>
         </div>
-        <div class="border border-gray-200 rounded-lg p-4">
-            <p class="text-sm text-gray-500">Dados de baja</p>
-            <p class="text-3xl font-bold text-gray-500">{{ $totalUsuarios - $usuariosActivos }}</p>
+        <div class="cartel p-5">
+            <p class="text-sm font-extrabold tracking-wider uppercase">Dados de baja</p>
+            <p class="mt-2 text-5xl leading-none font-black text-suave">{{ $totalUsuarios - $usuariosActivos }}</p>
         </div>
     </div>
 
-    <h2 class="text-lg font-semibold text-gray-800 mb-2">Usuarios por rol</h2>
-    <ul class="divide-y divide-gray-100 border border-gray-200 rounded-lg mb-6">
-        @foreach ($usuariosPorRol as $rol)
-            <li class="flex justify-between px-4 py-2">
-                <span class="capitalize">{{ $rol->nombre }}</span>
-                <span class="font-semibold">{{ $rol->users_count }}</span>
-            </li>
-        @endforeach
-    </ul>
+    <div class="grid grid-cols-1 gap-8 lg:grid-cols-2">
+        <section class="cartel p-6" aria-labelledby="titulo-roles">
+            <h2 id="titulo-roles" class="mb-4 text-2xl font-black tracking-tight">Usuarios por rol</h2>
+            <ul class="divide-y-2 divide-dashed divide-tinta/20">
+                @foreach ($usuariosPorRol as $rol)
+                    <li class="flex items-center justify-between py-3">
+                        <span class="font-semibold capitalize">{{ $rol->nombre }}</span>
+                        <span class="rounded-lg border-2 border-tinta bg-papel px-3 py-0.5 font-black">{{ $rol->users_count }}</span>
+                    </li>
+                @endforeach
+            </ul>
+        </section>
 
-    {{-- Las secciones se muestran según los permisos del rol (Gates de T05). --}}
-    <h2 class="text-lg font-semibold text-gray-800 mb-2">Secciones</h2>
-    <ul class="space-y-2 text-gray-700">
-        @can('usuarios.gestionar')
-            @if (Route::has('admin.usuarios.index'))
-                <li><a href="{{ route('admin.usuarios.index') }}" class="text-green-700 hover:underline">Usuarios y roles</a></li>
-            @endif
-        @endcan
-        @can('puntos.gestionar')
-            <li><a href="{{ route('admin.puntos-verdes.index') }}" class="text-green-700 hover:underline">Puntos de recepción</a></li>
-        @endcan
-        @can('solicitudes.gestionar')
-            <li><a href="{{ route('admin.solicitudes.index') }}" class="text-green-700 hover:underline">Solicitudes de retiro</a></li>
-        @endcan
-        @can('estadisticas.ver')
-            <li><a href="{{ route('admin.estadisticas') }}" class="text-green-700 hover:underline">Estadísticas</a></li>
-        @endcan
-    </ul>
+        {{-- Accesos directos: se muestran según los permisos del rol (Gates de T05). --}}
+        <section class="cartel p-6" aria-labelledby="titulo-accesos">
+            <h2 id="titulo-accesos" class="mb-4 text-2xl font-black tracking-tight">Accesos directos</h2>
+            <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                @can('solicitudes.gestionar')
+                    <a href="{{ route('admin.solicitudes.index') }}" class="btn-cartel justify-start bg-lima">Solicitudes de retiro</a>
+                @endcan
+                @can('puntos.gestionar')
+                    <a href="{{ route('admin.puntos-verdes.index') }}" class="btn-cartel justify-start bg-white">Puntos de recepción</a>
+                @endcan
+                @can('estadisticas.ver')
+                    <a href="{{ route('admin.estadisticas') }}" class="btn-cartel justify-start bg-white">Estadísticas</a>
+                @endcan
+                @can('usuarios.gestionar')
+                    <a href="{{ route('admin.usuarios.index') }}" class="btn-cartel justify-start bg-white">Usuarios y roles</a>
+                @endcan
+            </div>
+        </section>
+    </div>
 </div>
 @endsection

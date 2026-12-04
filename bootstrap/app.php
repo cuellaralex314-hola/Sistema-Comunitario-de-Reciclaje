@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Middleware\CerrarSesionSiInactivo;
+use App\Http\Middleware\VerificarRol;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -14,7 +16,7 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         // Control de acceso por rol (T05): ->middleware(['auth', 'rol:admin'])
         $middleware->alias([
-            'rol' => \App\Http\Middleware\VerificarRol::class,
+            'rol' => VerificarRol::class,
         ]);
 
         // Despliegue (T21): Railway atiende HTTPS en su proxy y le pasa la
@@ -24,7 +26,7 @@ return Application::configure(basePath: dirname(__DIR__))
 
         // Cuentas desactivadas (T17): se cierra su sesión en el siguiente clic.
         $middleware->web(append: [
-            \App\Http\Middleware\CerrarSesionSiInactivo::class,
+            CerrarSesionSiInactivo::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

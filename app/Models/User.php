@@ -7,10 +7,10 @@ use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Foundation\Auth\User as Authenticatable;
-use Illuminate\Notifications\Notifiable;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Notifications\Notifiable;
 
 // rol_id y activo NO son asignables en masa (T35): solo los cambia el sistema
 // o un administrador, asignándolos uno por uno.
@@ -34,6 +34,7 @@ class User extends Authenticatable
             'activo' => 'boolean',
         ];
     }
+
     protected $attributes = [
         'rol_id' => Rol::VECINO,
         'activo' => true,

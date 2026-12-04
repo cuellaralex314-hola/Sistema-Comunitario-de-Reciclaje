@@ -26,7 +26,7 @@ class InicioVecinoTest extends TestCase
     {
         $this->actingAs($this->usuario())->get('/vecino')
             ->assertOk()
-            ->assertViewHas('resumen', ['activas' => 0, 'completadas' => 0, 'puntos_verdes' => 5, 'publicaciones' => 0])
+            ->assertViewHas('resumen', ['activas' => 0, 'completadas' => 0, 'puntos_verdes' => PuntoRecepcion::where('activo', true)->count(), 'publicaciones' => 0])
             ->assertSee('Todavía no pediste ningún retiro.')
             ->assertSee('Todavía no hay materiales publicados.')
             ->assertDontSee('SOL-0')

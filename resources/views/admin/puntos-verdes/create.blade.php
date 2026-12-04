@@ -3,10 +3,10 @@
 @section('title', 'Crear punto de recepción — BarrioVerde')
 
 @section('content')
-<div class="mx-auto max-w-4xl px-4 py-8">
-    <div class="mb-6 flex items-center justify-between gap-4">
-        <h1 class="text-2xl font-bold text-gray-800">Crear punto de recepción</h1>
-        <a href="{{ route('admin.puntos-verdes.index') }}" class="text-sm font-medium text-emerald-700 hover:underline">Volver al listado</a>
+<div class="mx-auto max-w-4xl py-4">
+    <div class="mb-8 flex flex-wrap items-end justify-between gap-4">
+        <h1 class="text-4xl leading-none font-black tracking-[-0.04em] sm:text-5xl">Crear punto de recepción</h1>
+        <a href="{{ route('admin.puntos-verdes.index') }}" class="btn-cartel bg-white">Volver al listado</a>
     </div>
 
     @include('admin.puntos-verdes._form')

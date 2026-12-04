@@ -2,65 +2,85 @@
 
 @section('title', 'Mis retiros')
 
-{{-- Vista funcional (T33). Alex le da el estilo final en T45. --}}
+{{-- Retiros del recolector (T33 / T45): lista de asignados y carga del peso real al completar. --}}
 @section('content')
-<div class="bg-white shadow-sm sm:rounded-lg p-6">
-    <h1 class="text-2xl font-bold text-gray-900 mb-1">Mis retiros</h1>
-    <p class="text-gray-600 mb-4">Retiros que te asignó el administrador. Al terminar, cargá el peso real de cada material.</p>
+<div class="mx-auto max-w-5xl space-y-8 py-4">
+    <div>
+        <p class="mb-3 inline-block -rotate-2 rounded-lg bg-tinta px-3 py-1.5 text-xs font-extrabold tracking-widest text-lima uppercase">Recolector</p>
+        <h1 class="text-4xl leading-none font-black tracking-[-0.04em] sm:text-5xl">Mis retiros</h1>
+        <p class="mt-3 text-lg text-suave">Retiros que te asignó el administrador. Al terminar, cargá el peso real de cada material.</p>
+    </div>
 
-    @if (session('status'))
-        <div class="mb-4 p-4 bg-green-100 border border-green-400 text-green-800 rounded-lg">{{ session('status') }}</div>
-    @endif
     @if ($errors->any())
-        <div class="mb-4 p-4 bg-red-100 border border-red-400 text-red-700 rounded-lg">{{ $errors->first() }}</div>
+        <div role="alert" class="rounded-xl border-2 border-tinta bg-red-200 p-4 font-semibold shadow-cartel-sm">{{ $errors->first() }}</div>
     @endif
 
     @forelse ($retiros as $retiro)
-        <article class="border border-gray-200 rounded-lg p-4 mb-4">
-            <div class="flex flex-wrap justify-between gap-2 mb-2">
-                <h2 class="font-semibold text-gray-900">
-                    #{{ $retiro->id }} · {{ $retiro->vecino->name }} {{ $retiro->vecino->apellido }}
-                </h2>
-                <span class="text-sm px-2 py-1 rounded-full bg-gray-100">{{ $retiro->estado->etiqueta() }}</span>
+        @php($enCurso = $retiro->estado === \App\Enums\EstadoSolicitud::EnProceso)
+        <article class="cartel p-6">
+            <div class="flex flex-wrap items-start justify-between gap-3">
+                <div class="min-w-0">
+                    <h2 class="text-xl font-black">
+                        #{{ $retiro->id }} · {{ $retiro->vecino->name }} {{ $retiro->vecino->apellido }}
+                    </h2>
+                    <p class="mt-1 font-semibold">
+                        {{ $retiro->direccion }}@if ($retiro->barrio), {{ $retiro->barrio->nombre }}@endif
+                    </p>
+                </div>
+                <span @class([
+                    'rounded-lg border-2 border-tinta px-2.5 py-0.5 text-sm font-extrabold',
+                    'bg-sky-200' => $enCurso,
+                    'bg-lima' => $retiro->estado === \App\Enums\EstadoSolicitud::Completada,
+                    'bg-papel' => ! $enCurso && $retiro->estado !== \App\Enums\EstadoSolicitud::Completada,
+                ])>{{ $retiro->estado->etiqueta() }}</span>
             </div>
-            <p class="text-sm text-gray-700">
-                {{ $retiro->direccion }}@if ($retiro->barrio), {{ $retiro->barrio->nombre }}@endif
-                · {{ $retiro->fecha_preferida->format('d/m/Y') }} ({{ $retiro->franja_horaria }})
-                · Tel. {{ $retiro->telefono_contacto }}
-            </p>
+
+            <div class="mt-4 flex flex-wrap gap-2 text-sm">
+                <span class="rounded-lg bg-papel px-3 py-1.5"><strong>Fecha:</strong> {{ $retiro->fecha_preferida->format('d/m/Y') }}</span>
+                <span class="rounded-lg bg-papel px-3 py-1.5"><strong>Franja:</strong> {{ ucfirst($retiro->franja_horaria) }}</span>
+                <a href="tel:{{ preg_replace('/[^0-9+]/', '', $retiro->telefono_contacto) }}" class="rounded-lg bg-papel px-3 py-1.5 font-semibold underline-offset-4 hover:underline">
+                    Tel. {{ $retiro->telefono_contacto }}
+                </a>
+            </div>
+
             @if ($retiro->observaciones)
-                <p class="text-sm text-gray-500 mt-1">{{ $retiro->observaciones }}</p>
+                <p class="mt-3 rounded-xl border-2 border-dashed border-tinta/30 p-3 text-sm text-suave">{{ $retiro->observaciones }}</p>
             @endif
 
-            @if ($retiro->estado === \App\Enums\EstadoSolicitud::EnProceso)
+            @if ($enCurso)
                 @can('completar', $retiro)
-                    <form method="POST" action="{{ route('recolector.retiros.completar', $retiro) }}" class="mt-3 space-y-2">
+                    <form method="POST" action="{{ route('recolector.retiros.completar', $retiro) }}" class="mt-5 space-y-3 border-t-2 border-dashed border-tinta/25 pt-5">
                         @csrf
                         @method('PATCH')
+                        <p class="text-sm font-extrabold tracking-wider uppercase">Peso real retirado</p>
                         @foreach ($retiro->materiales as $material)
-                            <label class="flex items-center gap-3 text-sm">
-                                <span class="flex-1">{{ $material->categoria->nombre }}: {{ $material->descripcion }}</span>
-                                <input type="number" name="pesos[{{ $material->id }}]" step="0.01" min="0" required
-                                       value="{{ old('pesos.'.$material->id) }}"
-                                       class="w-28 px-2 py-1 border border-gray-300 rounded-md" aria-label="Kg de {{ $material->descripcion }}">
-                                <span>kg</span>
+                            <label class="flex flex-wrap items-center gap-3">
+                                <span class="min-w-0 flex-1 font-semibold">{{ $material->categoria->nombre }}: <span class="font-normal text-suave">{{ $material->descripcion }}</span></span>
+                                <span class="flex items-center gap-2">
+                                    <input type="number" name="pesos[{{ $material->id }}]" step="0.01" min="0" required
+                                        value="{{ old('pesos.'.$material->id) }}"
+                                        class="campo w-32 text-right" aria-label="Kg de {{ $material->descripcion }}">
+                                    <span class="font-bold">kg</span>
+                                </span>
                             </label>
                         @endforeach
-                        <button type="submit" class="px-4 py-2 bg-green-600 text-white rounded-md hover:bg-green-700">Completar retiro</button>
+                        <button type="submit" class="btn-cartel mt-2 bg-marca text-white hover:bg-marca-oscuro">Completar retiro</button>
                     </form>
                 @endcan
             @else
-                <ul class="mt-2 text-sm text-gray-600 list-disc pl-5">
+                <ul class="mt-4 flex flex-wrap gap-2">
                     @foreach ($retiro->materiales as $material)
-                        <li>{{ $material->categoria->nombre }}: {{ $material->descripcion }}@if ($material->pivot->peso_real_kg !== null) — {{ $material->pivot->peso_real_kg }} kg @endif</li>
+                        <li class="rounded-lg border-2 border-tinta bg-white px-2.5 py-1 text-sm font-semibold">
+                            {{ $material->categoria->nombre }}: {{ $material->descripcion }}@if ($material->pivot->peso_real_kg !== null) — <strong>{{ $material->pivot->peso_real_kg }} kg</strong>@endif
+                        </li>
                     @endforeach
                 </ul>
             @endif
         </article>
     @empty
-        <p class="text-gray-600">No tenés retiros asignados por ahora.</p>
+        <p class="rounded-[22px] border-2 border-dashed border-tinta bg-white p-10 text-center text-lg font-semibold">No tenés retiros asignados por ahora.</p>
     @endforelse
 
-    {{ $retiros->links() }}
+    <div>{{ $retiros->links() }}</div>
 </div>
 @endsection

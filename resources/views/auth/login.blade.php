@@ -3,47 +3,51 @@
 @section('title', 'Iniciar Sesión')
 
 @section('content')
-<div class="max-w-md mx-auto bg-white p-8 rounded-lg shadow-md border border-gray-100">
-    <h2 class="text-2xl font-bold text-center text-gray-800 mb-6">Iniciar Sesión</h2>
+<div class="mx-auto grid max-w-4xl overflow-hidden rounded-[28px] border-2 border-tinta bg-white shadow-cartel-lg md:grid-cols-2">
+    {{-- Lado del cartel: mensaje de bienvenida --}}
+    <div class="flex flex-col justify-between gap-8 bg-lima p-8 sm:p-10 md:border-r-2 md:border-tinta">
+        <p class="inline-block w-fit -rotate-2 rounded-lg bg-tinta px-3 py-1.5 text-xs font-extrabold tracking-widest text-lima uppercase">BarrioVerde</p>
+        <p class="text-4xl leading-[0.95] font-black tracking-[-0.04em] sm:text-5xl">Qué bueno verte de nuevo.</p>
+        <p class="font-semibold">Seguí tus retiros, publicá materiales y enterate de cada novedad.</p>
+    </div>
 
-    <form method="POST" action="{{ route('login.store') }}" class="space-y-4">
-        @csrf
+    {{-- Formulario --}}
+    <div class="p-8 sm:p-10">
+        <h1 class="mb-6 text-3xl font-black tracking-tight">Iniciar Sesión</h1>
 
-        <div>
-            <label for="email" class="block text-sm font-medium text-gray-700 mb-1">Correo Electrónico</label>
-            <input type="email" id="email" name="email" value="{{ old('email') }}" required autofocus autocomplete="username"
-                   class="w-full px-4 py-2 border @error('email') border-red-500 @else border-gray-300 @enderror rounded-md focus:ring-green-500 focus:border-green-500">
-            @error('email')
-                <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
-            @enderror
-        </div>
+        <form method="POST" action="{{ route('login.store') }}" class="space-y-5">
+            @csrf
 
-        <div>
-            <label for="password" class="block text-sm font-medium text-gray-700 mb-1">Contraseña</label>
-            <input type="password" id="password" name="password" required autocomplete="current-password"
-                   class="w-full px-4 py-2 border @error('password') border-red-500 @else border-gray-300 @enderror rounded-md focus:ring-green-500 focus:border-green-500">
-            @error('password')
-                <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
-            @enderror
-        </div>
+            <div>
+                <label for="email" class="etiqueta">Correo electrónico</label>
+                <input type="email" id="email" name="email" value="{{ old('email') }}" required autofocus autocomplete="username"
+                    @class(['campo', 'campo-error' => $errors->has('email')])>
+                @error('email')
+                    <p class="texto-error">{{ $message }}</p>
+                @enderror
+            </div>
 
-        <div class="flex items-center justify-between text-sm">
-            <label class="flex items-center">
-                <input type="checkbox" name="remember" class="rounded border-gray-300 text-green-600 shadow-sm focus:ring-green-500">
-                <span class="ml-2 text-gray-600">Recuérdame</span>
+            <div>
+                <label for="password" class="etiqueta">Contraseña</label>
+                <input type="password" id="password" name="password" required autocomplete="current-password"
+                    @class(['campo', 'campo-error' => $errors->has('password')])>
+                @error('password')
+                    <p class="texto-error">{{ $message }}</p>
+                @enderror
+            </div>
+
+            <label class="flex min-h-11 items-center gap-3 text-sm font-semibold">
+                <input type="checkbox" name="remember" class="h-5 w-5 rounded border-2 border-tinta accent-marca">
+                Recordarme
             </label>
-        </div>
 
-        <div class="pt-2">
-            <button type="submit" 
-                    class="w-full bg-green-600 hover:bg-green-700 text-white font-semibold py-2 px-4 rounded-md shadow transition duration-200">
-                Ingresar
-            </button>
-        </div>
-    </form>
+            <button type="submit" class="btn-cartel w-full bg-marca text-lg text-white hover:bg-marca-oscuro">Ingresar</button>
+        </form>
 
-    <div class="mt-4 text-center text-sm text-gray-600">
-        ¿No tienes una cuenta? <a href="{{ route('register') }}" class="text-green-600 hover:underline font-medium">Regístrate aquí</a>
+        <p class="mt-6 text-center text-sm font-medium text-suave">
+            ¿No tenés cuenta?
+            <a href="{{ route('register') }}" class="font-extrabold text-tinta underline underline-offset-4 hover:text-marca">Registrate acá</a>
+        </p>
     </div>
 </div>
 @endsection

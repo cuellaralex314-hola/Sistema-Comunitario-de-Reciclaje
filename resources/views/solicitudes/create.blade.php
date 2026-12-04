@@ -19,21 +19,19 @@
 @endpush
 
 @section('content')
-<div class="mx-auto max-w-5xl px-4 py-8">
-    <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
+<div class="mx-auto max-w-6xl py-4">
+    <div class="mb-8 flex flex-wrap items-end justify-between gap-5">
         <div>
-            <span class="inline-flex items-center rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">
-                Solicitudes y retiros
-            </span>
-            <h1 class="mt-2 text-2xl font-bold text-gray-800">Nueva Solicitud de Retiro</h1>
-            <p class="text-sm text-gray-500">
+            <p class="mb-3 inline-block -rotate-2 rounded-lg bg-tinta px-3 py-1.5 text-xs font-extrabold tracking-widest text-lima uppercase">Solicitudes y retiros</p>
+            <h1 class="text-4xl leading-none font-black tracking-[-0.04em] sm:text-5xl">Nueva solicitud de retiro</h1>
+            <p class="mt-3 text-lg text-suave">
                 Indicá qué materiales reciclables querés entregar, tu dirección y tu disponibilidad horaria.
             </p>
         </div>
 
         <a
             href="{{ route('solicitudes.index') }}"
-            class="rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
+            class="btn-cartel bg-white"
         >
             Ver mis solicitudes
         </a>
@@ -58,12 +56,12 @@
         @csrf
 
         {{-- Columna principal (2/3): materiales, dirección y horario --}}
-        <div class="space-y-5 rounded-xl border border-gray-200 bg-white p-6 shadow-sm lg:col-span-2">
+        <div class="space-y-5 rounded-xl border-2 border-tinta bg-white p-6 shadow-cartel lg:col-span-2">
             <div>
-                <span class="block text-sm font-medium text-gray-700">
+                <span class="etiqueta">
                     Materiales a retirar <span class="text-red-500">*</span>
                 </span>
-                <p class="text-xs text-gray-500">Elegí cuáles de tus publicaciones disponibles querés que pasen a buscar.</p>
+                <p class="text-xs text-suave">Elegí cuáles de tus publicaciones disponibles querés que pasen a buscar.</p>
 
                 @php
                     $seleccionados = array_map('intval', (array) old('materiales', []));
@@ -78,17 +76,17 @@
                 @else
                     <div class="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                         @foreach ($materiales as $material)
-                            <label class="flex cursor-pointer items-start gap-2.5 rounded-lg border border-gray-200 px-3.5 py-2.5 text-sm text-gray-700 transition hover:border-emerald-300 hover:bg-emerald-50/40">
+                            <label class="flex cursor-pointer items-start gap-2.5 rounded-lg border-2 border-tinta px-3.5 py-2.5 text-sm text-tinta transition hover:border-tinta hover:bg-lima">
                                 <input
                                     type="checkbox"
                                     name="materiales[]"
                                     value="{{ $material->id }}"
                                     @checked(in_array($material->id, $seleccionados, true))
-                                    class="mt-0.5 rounded border-gray-300 text-emerald-600 focus:ring-emerald-500"
+                                    class="mt-0.5 rounded border-tinta text-marca-oscuro focus:ring-marca"
                                 />
                                 <span>
                                     <span class="block font-medium">{{ $material->categoria?->nombre ?? 'Sin categoría' }}</span>
-                                    <span class="block text-xs text-gray-500">
+                                    <span class="block text-xs text-suave">
                                         {{ $material->descripcion }} · {{ rtrim(rtrim(number_format((float) $material->cantidad, 2, ',', '.'), '0'), ',') }} {{ $material->unidad }}
                                     </span>
                                 </span>
@@ -100,7 +98,7 @@
 
             <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
-                    <label for="fecha_preferida" class="block text-sm font-medium text-gray-700">
+                    <label for="fecha_preferida" class="etiqueta">
                         Fecha preferida <span class="text-red-500">*</span>
                     </label>
                     <input
@@ -111,19 +109,19 @@
                         min="{{ now()->toDateString() }}"
                         max="{{ now()->addDays(60)->toDateString() }}"
                         required
-                        class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-emerald-500 focus:ring-emerald-500 sm:text-sm"
+                        class="campo mt-1"
                     />
                 </div>
 
                 <div>
-                    <label for="franja_horaria" class="block text-sm font-medium text-gray-700">
+                    <label for="franja_horaria" class="etiqueta">
                         Franja horaria preferida <span class="text-red-500">*</span>
                     </label>
                     <select
                         id="franja_horaria"
                         name="franja_horaria"
                         required
-                        class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-emerald-500 focus:ring-emerald-500 sm:text-sm"
+                        class="campo mt-1"
                     >
                         <option value="">Seleccioná un turno</option>
                         <option value="mañana" @selected(old('franja_horaria') === 'mañana')>Mañana</option>
@@ -134,13 +132,13 @@
 
             <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
-                    <label for="barrio_id" class="block text-sm font-medium text-gray-700">
+                    <label for="barrio_id" class="etiqueta">
                         Barrio
                     </label>
                     <select
                         id="barrio_id"
                         name="barrio_id"
-                        class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-emerald-500 focus:ring-emerald-500 sm:text-sm"
+                        class="campo mt-1"
                     >
                         <option value="">Seleccioná tu barrio</option>
                         @foreach ($barrios as $barrio)
@@ -152,7 +150,7 @@
                 </div>
 
                 <div>
-                    <label for="telefono_contacto" class="block text-sm font-medium text-gray-700">
+                    <label for="telefono_contacto" class="etiqueta">
                         Teléfono de contacto <span class="text-red-500">*</span>
                     </label>
                     <input
@@ -163,13 +161,13 @@
                         required
                         maxlength="30"
                         placeholder="Ej. 3704-000000"
-                        class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-emerald-500 focus:ring-emerald-500 sm:text-sm"
+                        class="campo mt-1"
                     />
                 </div>
             </div>
 
             <div>
-                <label for="direccion" class="block text-sm font-medium text-gray-700">
+                <label for="direccion" class="etiqueta">
                     Dirección de retiro <span class="text-red-500">*</span>
                 </label>
                 <input
@@ -180,12 +178,12 @@
                     required
                     maxlength="150"
                     placeholder="Calle, altura, manzana/casa o referencia"
-                    class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-emerald-500 focus:ring-emerald-500 sm:text-sm"
+                    class="campo mt-1"
                 />
             </div>
 
             <div>
-                <label for="observaciones" class="block text-sm font-medium text-gray-700">
+                <label for="observaciones" class="etiqueta">
                     Observaciones para el recolector
                 </label>
                 <textarea
@@ -194,66 +192,66 @@
                     rows="3"
                     maxlength="255"
                     placeholder="Ej. Tocar timbre en reja verde, bolsas dejadas en el porche..."
-                    class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-emerald-500 focus:ring-emerald-500 sm:text-sm"
+                    class="campo mt-1"
                 >{{ old('observaciones') }}</textarea>
             </div>
         </div>
 
         {{-- Columna lateral (1/3): ubicación en mapa y envío --}}
-        <div class="flex flex-col justify-between space-y-4 rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
+        <div class="flex flex-col justify-between space-y-4 rounded-xl border-2 border-tinta bg-white p-6 shadow-cartel">
             <div class="space-y-3">
                 <div class="flex items-center justify-between">
-                    <h2 class="text-base font-semibold text-gray-800">Referencia en mapa</h2>
+                    <h2 class="text-base font-semibold text-tinta">Referencia en mapa</h2>
                     <button
                         type="button"
                         id="btn-centrar-formosa"
-                        class="text-xs font-medium text-emerald-700 hover:underline"
+                        class="text-xs font-medium text-marca-oscuro hover:underline"
                     >
                         Centrar en Formosa
                     </button>
                 </div>
 
-                <p class="text-xs text-gray-500">
+                <p class="text-xs text-suave">
                     Opcional: ajustá el pin para indicar dónde se retiran los materiales.
                 </p>
 
-                <div id="map-solicitud-retiro" class="rounded-lg border border-gray-300"></div>
+                <div id="map-solicitud-retiro" class="rounded-lg border-2 border-tinta"></div>
 
                 <div class="grid grid-cols-2 gap-3 pt-1">
                     <div>
-                        <label for="latitud" class="block text-xs font-medium text-gray-700">Latitud</label>
+                        <label for="latitud" class="block text-xs font-medium text-tinta">Latitud</label>
                         <input
                             type="text"
                             id="latitud"
                             name="latitud"
                             value="{{ old('latitud', '-26.184900') }}"
-                            class="mt-1 block w-full rounded-lg border-gray-300 bg-gray-50 font-mono text-xs focus:border-emerald-500 focus:ring-emerald-500"
+                            class="campo mt-1 font-mono"
                         />
                     </div>
                     <div>
-                        <label for="longitud" class="block text-xs font-medium text-gray-700">Longitud</label>
+                        <label for="longitud" class="block text-xs font-medium text-tinta">Longitud</label>
                         <input
                             type="text"
                             id="longitud"
                             name="longitud"
                             value="{{ old('longitud', '-58.173100') }}"
-                            class="mt-1 block w-full rounded-lg border-gray-300 bg-gray-50 font-mono text-xs focus:border-emerald-500 focus:ring-emerald-500"
+                            class="campo mt-1 font-mono"
                         />
                     </div>
                 </div>
             </div>
 
-            <div class="space-y-2 border-t border-gray-100 pt-4">
+            <div class="space-y-2 border-t border-tinta/15 pt-4">
                 <button
                     type="submit"
                     @disabled($materiales->isEmpty())
-                    class="w-full rounded-lg bg-emerald-600 disabled:cursor-not-allowed disabled:opacity-50 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                    class="btn-cartel w-full bg-marca text-white hover:bg-marca-oscuro disabled:cursor-not-allowed disabled:opacity-50"
                 >
                     Enviar solicitud de retiro
                 </button>
                 <a
                     href="{{ route('solicitudes.index') }}"
-                    class="block w-full rounded-lg border border-gray-300 px-4 py-2 text-center text-sm font-medium text-gray-700 hover:bg-gray-50"
+                    class="btn-cartel w-full bg-white"
                 >
                     Cancelar
                 </a>

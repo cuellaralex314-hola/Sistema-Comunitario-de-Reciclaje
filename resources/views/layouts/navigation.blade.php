@@ -9,7 +9,10 @@
         ['Puntos de Recepción', route('puntos-verdes.index'), request()->routeIs('puntos-verdes.*')],
     ];
 
-    if ($usuario) {
+    if ($usuario && (int) $usuario->rol_id === \App\Models\Rol::RECOLECTOR) {
+        // El recolector no publica ni pide retiros: solo ve los que le asignaron.
+        $enlaces[] = ['Mis retiros', route('recolector.retiros.index'), request()->routeIs('recolector.*')];
+    } elseif ($usuario) {
         $enlaces[] = ['Publicaciones', route('publications.index'), request()->routeIs('publications.*')];
         // El admin va al listado general; el resto, a sus propias solicitudes (T36).
         $enlaces[] = [
@@ -27,67 +30,61 @@
         }
     }
 @endphp
-<nav class="bg-white border-b border-gray-100">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="flex justify-between h-16">
-            <div class="flex">
-                <div class="shrink-0 flex items-center">
-                    <a href="{{ route('home') }}" class="font-bold text-xl text-green-600 flex items-center gap-2">
-                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15">
-                            </path>
+<nav aria-label="Principal">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="flex h-18 items-center justify-between gap-4">
+            <div class="flex items-center gap-8">
+                {{-- Logo: hoja blanca sobre un cuadrado verde con borde y sombra de cartel --}}
+                <a href="{{ route('home') }}" class="flex shrink-0 items-center gap-2.5">
+                    <span class="grid h-10 w-10 place-items-center rounded-xl border-2 border-tinta bg-marca shadow-cartel-sm">
+                        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                            <path d="M5 19c0-8 5-13 14-14-1 9-6 14-14 14zM5 19l7-7" stroke="#F4F8EF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
                         </svg>
-                        BarrioVerde
-                    </a>
-                </div>
+                    </span>
+                    <span class="text-xl font-black tracking-tight">BarrioVerde</span>
+                </a>
 
-                <div class="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex">
+                <div class="hidden items-center gap-1 lg:flex">
                     @foreach ($enlaces as [$texto, $url, $activo])
                         <a href="{{ $url }}" @if ($activo) aria-current="page" @endif
                             @class([
-                                'inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium leading-5',
-                                'border-green-500 text-gray-900' => $activo,
-                                'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300' => ! $activo,
-                            ])>
-                            {{ $texto }}
-                        </a>
+                                'rounded-lg border-2 px-3 py-1.5 text-sm font-bold transition',
+                                'border-tinta bg-lima shadow-cartel-sm' => $activo,
+                                'border-transparent text-suave hover:border-tinta hover:text-tinta' => ! $activo,
+                            ])>{{ $texto }}</a>
                     @endforeach
                 </div>
             </div>
 
-            <div class="hidden sm:flex sm:items-center sm:ms-6">
+            <div class="flex items-center gap-3">
                 @auth
-                    <div class="flex items-center gap-3">
-                        <span class="text-sm font-medium text-gray-700">{{ Auth::user()->name }}</span>
+                    @include('partials.notificaciones-campana')
+
+                    <div class="hidden items-center gap-3 lg:flex">
+                        <span class="text-sm font-bold">{{ Auth::user()->name }}</span>
                         <form method="POST" action="{{ route('logout') }}">
                             @csrf
-                            <button type="submit"
-                                class="text-sm font-medium text-gray-500 hover:text-red-600 transition">
+                            <button type="submit" class="text-sm font-semibold text-suave underline-offset-4 hover:text-tinta hover:underline">
                                 Cerrar sesión
                             </button>
                         </form>
                     </div>
                 @else
-                    <div class="space-x-4">
-                        <a href="{{ route('login') }}" class="text-sm text-gray-700 hover:text-gray-900 font-medium">Iniciar sesión</a>
-                        <a href="{{ route('register') }}"
-                            class="inline-flex items-center px-4 py-2 bg-green-600 border border-transparent rounded-md font-semibold text-xs text-white tracking-widest hover:bg-green-700 focus:bg-green-700 active:bg-green-900 transition">
-                            Registrarse
-                        </a>
+                    <div class="hidden items-center gap-4 lg:flex">
+                        <a href="{{ route('login') }}" class="text-sm font-bold hover:underline">Iniciar sesión</a>
+                        <a href="{{ route('register') }}" class="btn-cartel bg-lima text-sm">Registrarse</a>
                     </div>
                 @endauth
-            </div>
 
-            <div class="-me-2 flex items-center sm:hidden">
                 <button type="button" data-mobile-menu-toggle aria-controls="mobile-menu" aria-expanded="false"
-                    class="inline-flex items-center justify-center p-2 rounded-md text-gray-400 hover:text-gray-500 hover:bg-gray-100 focus:outline-none">
-                    <svg class="h-6 w-6" stroke="currentColor" fill="none" viewBox="0 0 24 24">
+                    aria-label="Abrir menú"
+                    class="inline-flex h-11 w-11 items-center justify-center rounded-xl border-2 border-tinta bg-white shadow-cartel-sm lg:hidden">
+                    <svg class="h-6 w-6" stroke="currentColor" fill="none" viewBox="0 0 24 24" aria-hidden="true">
                         <path data-menu-icon="open" class="inline-flex"
-                            stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"
                             d="M4 6h16M4 12h16M4 18h16" />
                         <path data-menu-icon="close" class="hidden"
-                            stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"
                             d="M6 18L18 6M6 6l12 12" />
                     </svg>
                 </button>
@@ -95,41 +92,30 @@
         </div>
     </div>
 
-    <div id="mobile-menu" class="hidden sm:hidden">
-        <div class="pt-2 pb-3 space-y-1">
+    <div id="mobile-menu" class="hidden border-t-2 border-tinta lg:hidden">
+        <div class="space-y-1 px-4 py-3">
             @foreach ($enlaces as [$texto, $url, $activo])
                 <a href="{{ $url }}" @if ($activo) aria-current="page" @endif
                     @class([
-                        'block w-full ps-3 pe-4 py-2 border-l-4 text-start text-base font-medium',
-                        'border-green-400 text-green-700 bg-green-50' => $activo,
-                        'border-transparent text-gray-600 hover:text-gray-800 hover:bg-gray-50' => ! $activo,
-                    ])>
-                    {{ $texto }}
-                </a>
+                        'block rounded-lg border-2 px-3 py-2 text-base font-bold',
+                        'border-tinta bg-lima' => $activo,
+                        'border-transparent text-suave hover:border-tinta' => ! $activo,
+                    ])>{{ $texto }}</a>
             @endforeach
         </div>
-        <div class="border-t border-gray-200 pt-4 pb-3">
+        <div class="border-t-2 border-tinta px-4 py-4">
             @auth
-                <div class="px-4">
-                    <p class="text-base font-medium text-gray-800">{{ Auth::user()->name }}</p>
-                    <form method="POST" action="{{ route('logout') }}" class="mt-2">
-                        @csrf
-                        <button type="submit"
-                            class="text-base font-medium text-gray-600 hover:text-red-600">
-                            Cerrar sesión
-                        </button>
-                    </form>
-                </div>
+                <p class="text-base font-bold">{{ Auth::user()->name }}</p>
+                <form method="POST" action="{{ route('logout') }}" class="mt-2">
+                    @csrf
+                    <button type="submit" class="text-base font-semibold text-suave hover:text-tinta">
+                        Cerrar sesión
+                    </button>
+                </form>
             @else
-                <div class="space-y-1 px-4">
-                    <a href="{{ route('login') }}"
-                        class="block w-full rounded-md px-3 py-2 text-base font-medium text-gray-700 hover:bg-gray-100 hover:text-gray-900">
-                        Iniciar sesión
-                    </a>
-                    <a href="{{ route('register') }}"
-                        class="block w-full rounded-md bg-green-600 px-3 py-2 text-base font-semibold text-white hover:bg-green-700">
-                        Registrarse
-                    </a>
+                <div class="flex flex-wrap gap-3">
+                    <a href="{{ route('login') }}" class="btn-cartel bg-white">Iniciar sesión</a>
+                    <a href="{{ route('register') }}" class="btn-cartel bg-lima">Registrarse</a>
                 </div>
             @endauth
         </div>

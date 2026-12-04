@@ -2,6 +2,4 @@
 
 namespace App\Http\Requests\Materiales;
 
-class StoreMaterialRequest extends MaterialDataRequest
-{
-}
+class StoreMaterialRequest extends MaterialDataRequest {}

@@ -6,7 +6,6 @@ use Illuminate\Notifications\DatabaseNotification;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
 
-
 class CampanaNotificacionesComposer
 {
     public function compose(View $view): void

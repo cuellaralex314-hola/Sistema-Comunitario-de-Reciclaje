@@ -8,7 +8,6 @@ use App\Services\EstadisticasService;
 use Illuminate\View\View;
 
 /**
- 
  * Pide los números al servicio y se los pasa a la vista con los
  * nombres de variables que ella ya usa ($kpis, $porMaterial, $porEstado,
  * $evolucionMensual),
