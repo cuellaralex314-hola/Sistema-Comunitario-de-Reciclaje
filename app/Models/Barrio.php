@@ -7,10 +7,10 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Barrio extends Model
 {
-    protected $fillable = ['nombre' ];
+    protected $fillable = ['nombre'];
 
     public function users(): HasMany
     {
-        return $this->hasMany(User::class,);
+        return $this->hasMany(User::class);
     }
 }

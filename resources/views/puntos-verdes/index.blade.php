@@ -11,14 +11,15 @@
         <!-- Cabecera -->
         <div class="mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between">
             <div>
-                <h1 class="text-2xl sm:text-3xl font-bold text-gray-900">Puntos Verdes de Reciclaje</h1>
-                <p class="text-gray-600 text-sm mt-1">Encuentra los centros de recepción, campanas y horarios habilitados
-                    para reciclar en la ciudad.</p>
+                <p class="mb-3 inline-block -rotate-2 rounded-lg bg-tinta px-3 py-1.5 text-xs font-extrabold tracking-widest text-lima uppercase">Mapa de la ciudad</p>
+                <h1 class="text-4xl leading-none font-black tracking-[-0.04em] sm:text-5xl">Puntos Verdes de Reciclaje</h1>
+                <p class="mt-3 text-lg text-suave">Encontrá los centros de recepción y sus horarios para reciclar en la ciudad.</p>
             </div>
             <div class="mt-4 sm:mt-0">
                 <span
-                    class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800">
-                    🟢 Mapa interactivo activo
+                    class="inline-flex items-center gap-2 rounded-lg border-2 border-tinta bg-lima px-3 py-1.5 text-sm font-extrabold">
+                    <span class="h-2.5 w-2.5 rounded-full border-2 border-tinta bg-marca" aria-hidden="true"></span>
+                    Mapa interactivo
                 </span>
             </div>
         </div>
@@ -28,49 +29,49 @@
 
             <!-- Mapa -->
             <div
-                class="order-2 lg:order-1 lg:col-span-7 bg-white rounded-xl shadow-sm border border-gray-200 p-4 lg:sticky lg:top-6">
+                class="order-2 lg:order-1 lg:col-span-7 bg-white rounded-xl shadow-cartel border-2 border-tinta p-4 lg:sticky lg:top-6">
                 <div id="map" class="h-[360px] w-full rounded-lg z-10 sm:h-[440px] lg:h-[620px]"></div>
             </div>
 
             <!-- Panel lateral con Puntos de Recepción -->
             <div
-                class="order-1 lg:order-2 lg:col-span-5 bg-white rounded-xl shadow-sm border border-gray-200 p-6 flex flex-col justify-between">
+                class="order-1 lg:order-2 lg:col-span-5 bg-white rounded-xl shadow-cartel border-2 border-tinta p-6 flex flex-col justify-between">
                 <div>
-                    <h2 class="text-lg font-semibold text-gray-900 mb-4">
+                    <h2 class="mb-4 text-2xl font-black tracking-tight">
                         Puntos de Recepción (<span id="contador-puntos">{{ count($puntosVerdes) }}</span>)
                     </h2>
 
                     <div class="space-y-4 max-h-80 overflow-y-auto pr-1 sm:max-h-[540px]">
                         @if ($puntosVerdes->isEmpty())
-                            <p class="rounded-lg border border-dashed border-gray-300 p-6 text-center text-sm text-gray-500">
+                            <p class="rounded-lg border-2 border-dashed border-tinta p-6 text-center text-sm text-suave">
                                 Todavía no hay puntos verdes cargados.
                             </p>
                         @endif
                         @foreach ($puntosVerdes as $punto)
                             <div data-map-point data-lat="{{ $punto['lat'] }}" data-lng="{{ $punto['lng'] }}" data-zoom="{{ $punto['zoom'] }}"
-                                class="p-3.5 rounded-lg border border-gray-100 bg-gray-50 hover:bg-green-50 transition cursor-pointer shadow-2xs">
+                                class="p-3.5 rounded-lg border-2 border-tinta bg-papel hover:bg-lima transition cursor-pointer shadow-2xs">
                                 <div class="flex items-start justify-between gap-2">
                                     <div class="flex flex-wrap gap-1">
                                         @forelse ($punto['categorias'] as $categoria)
-                                            <span class="text-xs font-semibold px-2 py-0.5 rounded bg-green-100 text-green-800"
+                                            <span class="rounded-md border border-tinta/30 bg-lima px-2 py-0.5 text-xs font-bold text-tinta"
                                                 @if ($categoria['color']) style="background-color: {{ $categoria['color'] }}22; color: {{ $categoria['color'] }}" @endif>
                                                 {{ $categoria['nombre'] }}
                                             </span>
                                         @empty
-                                            <span class="text-xs font-semibold px-2 py-0.5 rounded bg-gray-100 text-gray-600">Multimaterial</span>
+                                            <span class="text-xs font-semibold px-2 py-0.5 rounded bg-papel text-suave">Multimaterial</span>
                                         @endforelse
                                     </div>
                                     @if ($punto['abierto'] === null)
-                                        <span class="shrink-0 text-xs font-medium text-gray-500">Ver horario</span>
+                                        <span class="shrink-0 rounded-md border-2 border-tinta bg-papel px-2 py-0.5 text-xs font-extrabold">Ver horario</span>
                                     @else
-                                        <span class="shrink-0 text-xs font-medium {{ $punto['abierto'] ? 'text-green-600' : 'text-red-500' }}">
+                                        <span class="shrink-0 rounded-md border-2 border-tinta px-2 py-0.5 text-xs font-extrabold {{ $punto['abierto'] ? 'bg-lima' : 'bg-papel' }}">
                                             {{ $punto['abierto'] ? 'Abierto' : 'Cerrado' }}
                                         </span>
                                     @endif
                                 </div>
-                                <h3 class="font-medium text-gray-900 mt-1">{{ $punto['nombre'] }}</h3>
-                                <p data-point-address class="text-xs text-gray-600 mt-0.5">{{ $punto['direccion'] }}</p>
-                                <p data-point-hours class="text-xs text-gray-500 mt-1">🕒 {{ $punto['horario'] }}</p>
+                                <h3 class="mt-1 font-extrabold">{{ $punto['nombre'] }}</h3>
+                                <p data-point-address class="text-xs text-suave mt-0.5">{{ $punto['direccion'] }}</p>
+                                <p data-point-hours class="text-xs text-suave mt-1">{{ $punto['horario'] }}</p>
                             </div>
                         @endforeach
                     </div>
@@ -79,17 +80,17 @@
                 <div class="mt-4 flex flex-wrap items-center justify-between gap-2 text-xs">
                     @can('usuarios.gestionar')
                         <a href="{{ route('admin.puntos-verdes.create') }}"
-                            class="inline-flex items-center rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700">
+                            class="btn-cartel bg-marca text-white hover:bg-marca-oscuro inline-flex text-xs">
                             + Nuevo Punto Verde
                         </a>
                     @endcan
 
                     @auth
                         @unless(auth()->user()->can('usuarios.gestionar'))
-                            <div class="text-right text-gray-500 ml-auto">
+                            <div class="text-right text-suave ml-auto">
                                 <span>¿Conoces un nuevo punto de acopio en la ciudad?</span>
                                 <button type="button" id="btn-abrir-sugerencia"
-                                    class="font-medium text-emerald-700 underline hover:text-emerald-800">
+                                    class="font-medium text-marca-oscuro underline hover:text-marca-oscuro">
                                     Sugerir un nuevo punto verde
                                 </button>
                             </div>
@@ -102,48 +103,48 @@
                     class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
                     <div class="bg-white rounded-xl shadow-lg max-w-md w-full p-6 space-y-4">
                         <div class="flex items-center justify-between">
-                            <h3 class="text-lg font-bold text-gray-900">Sugerir un nuevo Punto Verde</h3>
+                            <h3 class="text-lg font-bold text-tinta">Sugerir un nuevo Punto Verde</h3>
                             <button type="button" id="btn-cerrar-sugerencia"
-                                class="text-gray-400 hover:text-gray-600 text-xl leading-none">&times;</button>
+                                class="text-suave hover:text-suave text-xl leading-none">&times;</button>
                         </div>
 
                         <form id="form-sugerir-punto" class="space-y-3 text-sm">
                             <div>
-                                <label class="block font-medium text-gray-700 mb-1">Nombre o referencia del lugar</label>
+                                <label class="block font-medium text-tinta mb-1">Nombre o referencia del lugar</label>
                                 <input type="text" name="nombre" required
                                     placeholder="Ej. Plaza San Martín / Centro Comunitario"
-                                    class="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-emerald-500 focus:ring-emerald-500">
+                                    class="w-full rounded-xl border-2 border-tinta px-3 py-2 focus:border-tinta focus:ring-marca">
                             </div>
                             <div>
-                                <label class="block font-medium text-gray-700 mb-1">Dirección o barrio</label>
+                                <label class="block font-medium text-tinta mb-1">Dirección o barrio</label>
                                 <input type="text" name="direccion" required placeholder="Ej. Av. 25 de Mayo 450, Formosa"
-                                    class="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-emerald-500 focus:ring-emerald-500">
+                                    class="w-full rounded-xl border-2 border-tinta px-3 py-2 focus:border-tinta focus:ring-marca">
                             </div>
                             <div>
-                                <label class="block font-medium text-gray-700 mb-1">Materiales que recibe</label>
+                                <label class="block font-medium text-tinta mb-1">Materiales que recibe</label>
                                 <input type="text" name="materiales" required placeholder="Ej. Plásticos, Cartón, Vidrio"
-                                    class="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-emerald-500 focus:ring-emerald-500">
+                                    class="w-full rounded-xl border-2 border-tinta px-3 py-2 focus:border-tinta focus:ring-marca">
                             </div>
                             <div>
-                                <label class="block font-medium text-gray-700 mb-1">Horarios (opcional)</label>
+                                <label class="block font-medium text-tinta mb-1">Horarios (opcional)</label>
                                 <input type="text" name="horarios" placeholder="Ej. Lunes a Viernes de 08:00 a 18:00"
-                                    class="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-emerald-500 focus:ring-emerald-500">
+                                    class="w-full rounded-xl border-2 border-tinta px-3 py-2 focus:border-tinta focus:ring-marca">
                             </div>
 
                             <div class="flex justify-end gap-2 pt-2">
                                 <button type="button" id="btn-cancelar-sugerencia"
-                                    class="rounded-lg border border-gray-300 px-4 py-2 text-gray-700 hover:bg-gray-50">
+                                    class="btn-cartel bg-white">
                                     Cancelar
                                 </button>
                                 <button type="submit"
-                                    class="rounded-lg bg-emerald-600 px-4 py-2 font-semibold text-white hover:bg-emerald-700">
+                                    class="btn-cartel bg-marca text-white hover:bg-marca-oscuro">
                                     Enviar sugerencia
                                 </button>
                             </div>
                         </form>
 
                         <div id="mensaje-sugerencia-enviada"
-                            class="hidden rounded-lg bg-emerald-50 border border-emerald-200 p-4 text-sm text-emerald-800">
+                            class="hidden rounded-lg bg-lima border border-tinta p-4 text-sm text-marca-oscuro">
                             ¡Gracias por tu aporte! Tu sugerencia fue registrada para que un administrador la revise.
                         </div>
                     </div>

@@ -18,7 +18,8 @@ class PuntoRecepcionController extends Controller
     {
         $puntos = PuntoRecepcion::query()
             ->with(['barrio', 'categorias'])
-            ->orderBy('nombre')
+            // Los más recientes primero: el punto recién creado queda arriba de todo.
+            ->orderByDesc('id')
             ->paginate(15);
 
         return view('admin.puntos-verdes.index', compact('puntos'));
