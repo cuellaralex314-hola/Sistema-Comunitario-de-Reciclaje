@@ -57,3 +57,7 @@ document.querySelectorAll('[data-filtro-puntos]').forEach((grupo) => {
         });
     });
 });
+
+// Echo: conexión WebSocket con Laravel Reverb (notificaciones en tiempo real).
+
+import './echo';
