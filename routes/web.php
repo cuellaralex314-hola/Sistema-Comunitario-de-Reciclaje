@@ -39,7 +39,7 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/publicaciones/crear', [MaterialController::class, 'create'])->name('publications.create');
     Route::post('/publicaciones', [MaterialController::class, 'store'])->name('publications.store');
-    Route::get('/mis-publicaciones', [MaterialController::class, 'index'])->name('publications.index');
+    Route::get('/publicaciones', [MaterialController::class, 'index'])->name('publications.index');
     Route::get('/publicaciones/{material}/editar', [MaterialController::class, 'edit'])
         ->middleware('can:update,material')
         ->name('publications.edit');
