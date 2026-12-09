@@ -89,13 +89,17 @@ class NotificarCambioDeEstado
         $destinatarios
             ->filter()
             ->reject(fn (User $u) => $evento->actor && $u->is($evento->actor))
-            ->each(fn (User $u) => $u->notify(new EstadoSolicitudActualizado(
+            // rescue(): si el servidor de WebSockets (Reverb) no está levantado,
+            // el error se registra en el log pero el cambio de estado sigue su
+            // curso. El aviso ya quedó guardado en la base (canal 'database'
+            // va primero), así que aparece igual al recargar.
+            ->each(fn (User $u) => rescue(fn () => $u->notify(new EstadoSolicitudActualizado(
                 $evento->solicitud->id,
                 $evento->nuevo->value,
                 $titulo,
                 $detalle,
                 $url,
-            )));
+            ))));
     }
 
     private function kilos(SolicitudCambioDeEstado $evento): string
