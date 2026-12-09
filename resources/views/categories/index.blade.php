@@ -31,55 +31,55 @@
         </p>
     @endif
 
-    <div class="grid grid-cols-1 gap-7 md:grid-cols-2 lg:grid-cols-3">
+    @if ($categorias->isNotEmpty())
+        <p class="text-center font-semibold text-suave">Tocá una tarjeta para ver los pasos. Abajo de cada una está qué va y dónde llevarlo.</p>
+    @endif
+
+    <div class="grid grid-cols-1 items-start gap-x-7 gap-y-9 sm:grid-cols-2 lg:grid-cols-3">
         @foreach ($categorias as $categoria)
-            <article class="tarjeta-categoria cartel flex flex-col overflow-hidden transition duration-150 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-cartel-lg">
-                {{-- Franja de color de la categoría --}}
-                <div class="flex items-end justify-between gap-3 border-b-2 border-tinta p-5"
-                    style="background-color: {{ $categoria->color_hex ?? '#D8F26B' }}">
-                    <h2 class="text-2xl leading-tight font-black">{{ $categoria->nombre }}</h2>
-                    <span class="text-5xl leading-none font-black opacity-80" aria-hidden="true">{{ mb_substr($categoria->nombre, 0, 1) }}</span>
-                </div>
+            <article class="tarjeta-categoria space-y-3">
+                {{-- Tarjeta ilustrada que gira (frente: dibujo; dorso: 3 pasos) --}}
+                @include('partials.tarjeta-categoria', ['categoria' => $categoria, 'alto' => 'h-[23rem]', 'conDescripcion' => true])
 
-                <div class="flex flex-1 flex-col gap-4 p-5">
-                    @if ($categoria->descripcion)
-                        <p class="text-suave">{{ $categoria->descripcion }}</p>
-                    @endif
+                {{-- Detalle desplegable: qué artículos van y dónde llevarlos. Si hay búsqueda, viene abierto. --}}
+                @if ($categoria->articulos->isNotEmpty() || $categoria->puntosRecepcion->isNotEmpty())
+                    <details class="cartel group/det overflow-hidden" @if ($search !== '') open @endif>
+                        <summary class="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 font-extrabold [&::-webkit-details-marker]:hidden">
+                            <span>Qué va y dónde llevarlo</span>
+                            <span class="grid size-7 place-items-center rounded-full border-2 border-tinta bg-lima text-lg leading-none transition-transform group-open/det:rotate-45" aria-hidden="true">+</span>
+                        </summary>
 
-                    @if ($categoria->instrucciones_preparacion)
-                        <div class="rounded-xl border-2 border-tinta bg-lima p-3 text-sm">
-                            <strong class="font-extrabold">Cómo prepararlo:</strong> {{ $categoria->instrucciones_preparacion }}
-                        </div>
-                    @endif
+                        <div class="space-y-4 border-t-2 border-tinta px-4 py-4">
+                            @if ($categoria->articulos->isNotEmpty())
+                                <div>
+                                    <h3 class="mb-2 text-sm font-extrabold tracking-wider uppercase">Qué va acá</h3>
+                                    <ul class="flex flex-wrap gap-1.5">
+                                        @foreach ($categoria->articulos as $articulo)
+                                            <li class="rounded-md bg-papel px-2 py-1 text-sm font-semibold">{{ $articulo->nombre }}</li>
+                                        @endforeach
+                                    </ul>
+                                </div>
+                            @endif
 
-                    @if ($categoria->articulos->isNotEmpty())
-                        <div>
-                            <h3 class="mb-2 text-sm font-extrabold tracking-wider uppercase">Qué va acá</h3>
-                            <ul class="flex flex-wrap gap-1.5">
-                                @foreach ($categoria->articulos as $articulo)
-                                    <li class="rounded-md bg-papel px-2 py-1 text-sm font-semibold">{{ $articulo->nombre }}</li>
-                                @endforeach
-                            </ul>
-                        </div>
-                    @endif
-
-                    @if ($categoria->puntosRecepcion->isNotEmpty())
-                        <div class="mt-auto border-t-2 border-dashed border-tinta/25 pt-4">
-                            <h3 class="mb-2 text-sm font-extrabold tracking-wider uppercase">Puntos de recepción</h3>
-                            <div class="space-y-2.5">
-                                @foreach ($categoria->puntosRecepcion as $punto)
-                                    <div class="text-sm">
-                                        <p class="font-bold">{{ $punto->nombre }}</p>
-                                        <p class="text-suave">{{ $punto->direccion }}</p>
-                                        @if ($punto->horario)
-                                            <p class="text-suave">{{ $punto->horario }}</p>
-                                        @endif
+                            @if ($categoria->puntosRecepcion->isNotEmpty())
+                                <div class="border-t-2 border-dashed border-tinta/25 pt-4">
+                                    <h3 class="mb-2 text-sm font-extrabold tracking-wider uppercase">Puntos de recepción</h3>
+                                    <div class="space-y-2.5">
+                                        @foreach ($categoria->puntosRecepcion as $punto)
+                                            <div class="text-sm">
+                                                <p class="font-bold">{{ $punto->nombre }}</p>
+                                                <p class="text-suave">{{ $punto->direccion }}</p>
+                                                @if ($punto->horario)
+                                                    <p class="text-suave">{{ $punto->horario }}</p>
+                                                @endif
+                                            </div>
+                                        @endforeach
                                     </div>
-                                @endforeach
-                            </div>
+                                </div>
+                            @endif
                         </div>
-                    @endif
-                </div>
+                    </details>
+                @endif
             </article>
         @endforeach
     </div>
