@@ -108,7 +108,7 @@ class InicioVecinoTest extends TestCase
             'inicio' => ['laura', '/vecino', 'Inicio'],
             'guía' => ['laura', '/categorias', 'Guía de Categorías'],
             'puntos' => ['laura', '/puntos-verdes', 'Puntos de Recepción'],
-            'publicaciones' => ['laura', '/mis-publicaciones', 'Publicaciones'],
+            'publicaciones' => ['laura', '/publicaciones', 'Publicaciones'],
             'nueva publicación' => ['laura', '/publicaciones/crear', 'Publicaciones'],
             'nueva solicitud' => ['laura', '/solicitudes/crear', 'Solicitudes'],
             'solicitudes admin' => ['admin', '/admin/solicitudes', 'Solicitudes'],
