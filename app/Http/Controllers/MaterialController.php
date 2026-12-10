@@ -18,7 +18,7 @@ class MaterialController extends Controller
     public function index(Request $request): View
     {
         $validated = $request->validate([
-            'estado' => ['nullable', Rule::in(['disponible', 'reservado', 'retirado'])],
+            'estado' => ['nullable', Rule::in([Material::DISPONIBLE, Material::RESERVADO, Material::RETIRADO, Material::CANCELADO])],
         ]);
         $estado = $validated['estado'] ?? '';
 

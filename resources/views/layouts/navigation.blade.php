@@ -13,7 +13,10 @@
         // El recolector no publica ni pide retiros: solo ve los que le asignaron.
         $enlaces[] = ['Mis retiros', route('recolector.retiros.index'), request()->routeIs('recolector.*')];
     } elseif ($usuario) {
-        $enlaces[] = ['Publicaciones', route('publications.index'), request()->routeIs('publications.*')];
+        // Publicaciones solo para quien puede publicar (vecinos): el admin no publica materiales.
+        if ($usuario->can('create', \App\Models\Material::class)) {
+            $enlaces[] = ['Publicaciones', route('publications.index'), request()->routeIs('publications.*')];
+        }
         // El admin va al listado general; el resto, a sus propias solicitudes (T36).
         $enlaces[] = [
             'Solicitudes',

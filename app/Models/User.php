@@ -90,6 +90,11 @@ class User extends Authenticatable
         return (int) $this->rol_id === Rol::ADMIN;
     }
 
+    public function sugerenciasPunto(): HasMany
+    {
+        return $this->hasMany(SugerenciaPunto::class, 'user_id');
+    }
+
     public function tienePermiso(string $clave): bool
     {
         return $this->rol->permisos->contains('clave', $clave);

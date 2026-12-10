@@ -124,6 +124,26 @@ class CategoriaResiduoSeeder extends Seeder
             ],
         ];
 
+        // kg de CO₂ evitados por kg reciclado. Valores de referencia aproximados
+        // (promedios de factores de reciclaje publicados); el admin los puede
+        // ajustar desde «Categorías». Sin factor = no suma al impacto.
+        $factoresCo2 = [
+            'plasticos' => 1.50,
+            'papel-carton' => 0.90,
+            'vidrio' => 0.30,
+            'metales' => 4.00,
+            'organicos' => 0.20,
+            'electronicos-pilas' => 1.50,
+            'aceite-vegetal' => 2.80,
+            'tetra-brik' => 0.60,
+            'telgopor' => 1.50,
+            'bolsas-film' => 1.40,
+            'textiles' => 3.00,
+            'madera-poda' => 0.40,
+            'neumaticos' => 0.50,
+            'medicamentos' => null,
+        ];
+
         foreach ($categorias as $categoria) {
             CategoriaResiduo::updateOrCreate(
                 ['slug' => $categoria['slug']],
@@ -134,7 +154,7 @@ class CategoriaResiduoSeeder extends Seeder
                     'que_no_va' => null,
                     'color_hex' => $categoria['color_hex'],
                     'reciclable' => $categoria['reciclable'],
-                    'factor_co2_kg' => null,
+                    'factor_co2_kg' => $factoresCo2[$categoria['slug']] ?? null,
                     'activo' => true,
                 ],
             );
