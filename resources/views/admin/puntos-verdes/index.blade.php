@@ -49,6 +49,12 @@
                                         @method('DELETE')
                                         <button type="submit" class="rounded-lg border-2 border-tinta bg-red-100 px-3 py-1 font-extrabold text-red-800 hover:bg-red-200">Desactivar</button>
                                     </form>
+                                @else
+                                    <form action="{{ route('admin.puntos-verdes.activar', $punto) }}" method="POST">
+                                        @csrf
+                                        @method('PATCH')
+                                        <button type="submit" class="rounded-lg border-2 border-tinta bg-lima px-3 py-1 font-extrabold hover:bg-lima/70">Activar</button>
+                                    </form>
                                 @endif
                             </div>
                         </td>

@@ -108,7 +108,11 @@
                                 class="text-suave hover:text-suave text-xl leading-none">&times;</button>
                         </div>
 
-                        <form id="form-sugerir-punto" class="space-y-3 text-sm">
+                        <form id="form-sugerir-punto" class="space-y-3 text-sm" method="POST"
+                            action="{{ route('puntos-verdes.sugerencias.store') }}" novalidate>
+                            @csrf
+                            <div id="errores-sugerencia" role="alert"
+                                class="hidden rounded-lg border-2 border-tinta bg-red-100 p-3 font-semibold text-red-800"></div>
                             <div>
                                 <label class="block font-medium text-tinta mb-1">Nombre o referencia del lugar</label>
                                 <input type="text" name="nombre" required
@@ -136,8 +140,8 @@
                                     class="btn-cartel bg-white">
                                     Cancelar
                                 </button>
-                                <button type="submit"
-                                    class="btn-cartel bg-marca text-white hover:bg-marca-oscuro">
+                                <button type="submit" id="btn-enviar-sugerencia"
+                                    class="btn-cartel bg-marca text-white hover:bg-marca-oscuro disabled:opacity-60">
                                     Enviar sugerencia
                                 </button>
                             </div>
@@ -145,7 +149,7 @@
 
                         <div id="mensaje-sugerencia-enviada"
                             class="hidden rounded-lg bg-lima border border-tinta p-4 text-sm text-marca-oscuro">
-                            ¡Gracias por tu aporte! Tu sugerencia fue registrada para que un administrador la revise.
+                            ¡Gracias por tu aporte! Tu sugerencia fue enviada para que un administrador la revise.
                         </div>
                     </div>
                 </div>
@@ -213,7 +217,20 @@
             const formSugerir = document.getElementById('form-sugerir-punto');
             const msgEnviada = document.getElementById('mensaje-sugerencia-enviada');
 
+            const cajaErrores = document.getElementById('errores-sugerencia');
+            const btnEnviar = document.getElementById('btn-enviar-sugerencia');
+
+            const mostrarErrores = (mensajes) => {
+                cajaErrores.replaceChildren(...mensajes.map((texto) => {
+                    const p = document.createElement('p');
+                    p.textContent = texto;
+                    return p;
+                }));
+                cajaErrores.classList.toggle('hidden', mensajes.length === 0);
+            };
+
             const abrirModal = () => {
+                mostrarErrores([]);
                 msgEnviada?.classList.add('hidden');
                 formSugerir?.classList.remove('hidden');
                 formSugerir?.reset();
@@ -229,11 +246,41 @@
                 if (e.target === modalSugerir) cerrarModal();
             });
 
-            formSugerir?.addEventListener('submit', (e) => {
+            // Envía la sugerencia al servidor: queda guardada y se avisa a los admins.
+            formSugerir?.addEventListener('submit', async (e) => {
                 e.preventDefault();
-                formSugerir.classList.add('hidden');
-                msgEnviada?.classList.remove('hidden');
-                setTimeout(cerrarModal, 2200);
+                mostrarErrores([]);
+                btnEnviar.disabled = true;
+
+                try {
+                    const respuesta = await fetch(formSugerir.action, {
+                        method: 'POST',
+                        headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+                        body: new FormData(formSugerir),
+                    });
+
+                    if (respuesta.ok) {
+                        formSugerir.classList.add('hidden');
+                        msgEnviada?.classList.remove('hidden');
+                        setTimeout(cerrarModal, 2200);
+                        return;
+                    }
+
+                    if (respuesta.status === 422) {
+                        const datos = await respuesta.json();
+                        mostrarErrores(Object.values(datos.errors ?? {}).flat());
+                    } else if (respuesta.status === 429) {
+                        mostrarErrores(['Enviaste muchas sugerencias seguidas. Probá de nuevo en un minuto.']);
+                    } else if (respuesta.status === 419) {
+                        mostrarErrores(['Tu sesión expiró. Recargá la página e intentá de nuevo.']);
+                    } else {
+                        mostrarErrores(['No pudimos enviar la sugerencia. Intentá de nuevo más tarde.']);
+                    }
+                } catch {
+                    mostrarErrores(['No pudimos conectarnos con el servidor. Revisá tu conexión.']);
+                } finally {
+                    btnEnviar.disabled = false;
+                }
             });
         });
     </script>
