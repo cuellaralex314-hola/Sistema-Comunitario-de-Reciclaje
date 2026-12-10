@@ -49,6 +49,10 @@
                 @endcan
                 @can('puntos.gestionar')
                     <a href="{{ route('admin.puntos-verdes.index') }}" class="btn-cartel justify-start bg-white">Puntos de recepción</a>
+                    <a href="{{ route('admin.sugerencias.index') }}" class="btn-cartel justify-start bg-white">Sugerencias de puntos</a>
+                @endcan
+                @can('categorias.gestionar')
+                    <a href="{{ route('admin.categorias.index') }}" class="btn-cartel justify-start bg-white">Guía de categorías</a>
                 @endcan
                 @can('estadisticas.ver')
                     <a href="{{ route('admin.estadisticas') }}" class="btn-cartel justify-start bg-white">Estadísticas</a>

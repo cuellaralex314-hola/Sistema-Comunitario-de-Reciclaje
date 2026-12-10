@@ -33,6 +33,13 @@
         </div>
         <button type="submit" class="btn-cartel bg-marca text-white hover:bg-marca-oscuro text-sm">Filtrar</button>
         <a href="{{ route('admin.estadisticas') }}" class="btn-cartel bg-white text-sm">Limpiar</a>
+
+        {{-- Las descargas respetan el período aplicado --}}
+        @php($periodo = array_filter($filtros))
+        <div class="ml-auto flex flex-wrap gap-2">
+            <a href="{{ route('admin.estadisticas.csv', $periodo) }}" class="btn-cartel bg-lima text-sm">Exportar CSV</a>
+            <a href="{{ route('admin.estadisticas.pdf', $periodo) }}" class="btn-cartel bg-white text-sm">Descargar PDF</a>
+        </div>
     </form>
 
     {{-- Tarjetas KPI superiores --}}
@@ -61,6 +68,47 @@
             <p class="mt-1 text-xs text-suave">Retiros finalizados sobre total</p>
         </div>
     </div>
+
+    {{-- Impacto ambiental: CO₂ evitado según el factor de cada categoría --}}
+    <section class="mb-8 rounded-2xl border-2 border-tinta bg-marca p-6 text-white shadow-cartel" aria-labelledby="titulo-impacto">
+        <div class="flex flex-wrap items-end justify-between gap-4">
+            <div>
+                <p class="text-xs font-extrabold tracking-widest text-lima uppercase">Impacto ambiental</p>
+                <h2 id="titulo-impacto" class="mt-1 text-4xl font-black tracking-tight">
+                    {{ number_format($impacto['co2_total'], 1, ',', '.') }} kg de CO₂ evitados
+                </h2>
+                <p class="mt-1 text-sm text-white/80">Kilos reciclados × factor de CO₂ de cada categoría.</p>
+            </div>
+            <div class="flex flex-wrap gap-3">
+                <div class="rounded-xl border-2 border-tinta bg-lima px-4 py-3 text-tinta">
+                    <p class="text-2xl font-black">≈ {{ number_format($impacto['arboles'], 1, ',', '.') }}</p>
+                    <p class="text-xs font-bold">árboles absorbiendo CO₂ un año</p>
+                </div>
+                <div class="rounded-xl border-2 border-tinta bg-white px-4 py-3 text-tinta">
+                    <p class="text-2xl font-black">≈ {{ number_format($impacto['km_auto'], 0, ',', '.') }} km</p>
+                    <p class="text-xs font-bold">que un auto no recorrió</p>
+                </div>
+            </div>
+        </div>
+
+        @php($maxCo2 = max(array_column($impacto['por_categoria'], 'co2') ?: [0]))
+        @if ($maxCo2 > 0)
+            <ul class="mt-6 space-y-2">
+                @foreach ($impacto['por_categoria'] as $fila)
+                    @continue($fila['co2'] <= 0)
+                    <li class="grid grid-cols-[minmax(0,10rem)_1fr_auto] items-center gap-3 text-sm">
+                        <span class="truncate font-bold" title="{{ $fila['nombre'] }}">{{ $fila['nombre'] }}</span>
+                        <span class="h-3 overflow-hidden rounded-full bg-white/20">
+                            <span class="block h-full rounded-full bg-lima" style="width: {{ round($fila['co2'] * 100 / $maxCo2, 1) }}%"></span>
+                        </span>
+                        <span class="font-extrabold tabular-nums">{{ number_format($fila['co2'], 1, ',', '.') }} kg</span>
+                    </li>
+                @endforeach
+            </ul>
+        @else
+            <p class="mt-6 text-sm text-white/80">Todavía no hay retiros completados en categorías con factor de CO₂ cargado.</p>
+        @endif
+    </section>
 
     {{-- Fila principal de gráficos (Barras + Dona) --}}
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">

@@ -100,6 +100,18 @@ class InicioVecinoTest extends TestCase
         $this->get('/')->assertOk()->assertSee('Punto real')->assertDontSee('Punto Verde Central');
     }
 
+    public function test_la_portada_muestra_solo_5_puntos_pero_cuenta_todos(): void
+    {
+        PuntoRecepcion::query()->delete();
+        PuntoRecepcion::factory()->count(7)->create(['activo' => true]);
+
+        $this->get('/')
+            ->assertOk()
+            ->assertViewHas('puntos', fn ($puntos) => $puntos->count() === 5)
+            ->assertViewHas('totalPuntos', 7)
+            ->assertSee(route('puntos-verdes.index'));
+    }
+
     /** @return array<string, array{string, string, string}> */
     public static function secciones(): array
     {
