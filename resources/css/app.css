@@ -3,7 +3,122 @@
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
 
+/*
+ * Identidad visual "Cartel de barrio" (propuesta B).
+ * Cada variable crea clases de Tailwind: --color-marca -> bg-marca, text-marca, border-marca...
+ * Si cambia la paleta, se cambia SOLO acá y lo toman todas las vistas.
+ */
 @theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-sans: 'Archivo', ui-sans-serif, system-ui, sans-serif;
+
+    --color-tinta: #10231a;        /* texto principal y bordes gruesos */
+    --color-papel: #f4f8ef;        /* fondo general, verde muy claro */
+    --color-marca: #17803d;        /* verde BarrioVerde: botones principales */
+    --color-marca-oscuro: #116030; /* hover del verde */
+    --color-lima: #d8f26b;         /* resaltados, insignias, sección activa */
+    --color-suave: #2d4437;        /* texto secundario (contraste AA sobre papel y blanco) */
+
+    --shadow-cartel-sm: 3px 3px 0 var(--color-tinta);
+    --shadow-cartel: 5px 5px 0 var(--color-tinta);
+    --shadow-cartel-lg: 8px 8px 0 var(--color-tinta);
+}
+
+@layer components {
+    /* Caja con borde grueso y sombra sólida: la "pieza" básica del estilo. */
+    .cartel {
+        @apply rounded-[22px] border-2 border-tinta bg-white shadow-cartel;
+    }
+
+    /* Botones: se levantan al pasar el mouse y se "hunden" al hacer clic. */
+    .btn-cartel {
+        @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border-2 border-tinta px-5 py-2.5 font-extrabold text-tinta shadow-cartel transition duration-150;
+    }
+    .btn-cartel:hover {
+        @apply -translate-x-0.5 -translate-y-0.5 shadow-cartel-lg;
+    }
+    .btn-cartel:active {
+        @apply translate-x-0.5 translate-y-0.5 shadow-cartel-sm;
+    }
+    .btn-cartel:focus-visible {
+        @apply outline-3 outline-offset-2 outline-marca;
+    }
+
+    /* Campos de formulario: mismo borde grueso que las tarjetas. */
+    .etiqueta {
+        @apply mb-1.5 block text-sm font-bold text-tinta;
+    }
+    .campo {
+        @apply w-full rounded-xl border-2 border-tinta bg-white px-4 py-2.5 text-tinta placeholder:text-suave/70 transition;
+    }
+    .campo:focus {
+        @apply border-marca outline-none ring-4 ring-lima;
+    }
+    .campo-error {
+        @apply border-red-600;
+    }
+    .texto-error {
+        @apply mt-1.5 text-sm font-semibold text-red-700;
+    }
+
+    /*
+     * Tarjeta que gira en 3D (guía de categorías).
+     *  .flip           -> el "escenario": da la perspectiva 3D.
+     *  .flip-inner     -> la tarjeta que rota 180° sobre el eje vertical.
+     *  .flip-cara      -> frente y dorso, apilados; cada uno oculta su espalda.
+     *  .is-flipped     -> la agrega app.js al tocarla.
+     */
+    .flip {
+        perspective: 1100px;
+    }
+    .flip-inner {
+        position: relative;
+        height: 100%;
+        transform-style: preserve-3d;
+        transition: transform 0.75s cubic-bezier(0.34, 1.45, 0.64, 1);
+    }
+    .flip:hover .flip-inner {
+        transform: rotateY(-10deg) rotateX(4deg);
+    }
+    .flip.is-flipped .flip-inner {
+        transform: rotateY(180deg);
+    }
+    .flip.is-flipped:hover .flip-inner {
+        transform: rotateY(170deg) rotateX(4deg);
+    }
+    .flip-cara {
+        position: absolute;
+        inset: 0;
+        backface-visibility: hidden;
+        -webkit-backface-visibility: hidden;
+        @apply flex flex-col rounded-[22px] border-2 border-tinta p-5 text-left shadow-cartel;
+    }
+    .flip-dorso {
+        transform: rotateY(180deg);
+        @apply bg-tinta text-papel;
+        /* La cara está girada 180°: la sombra se invierte para que, vista de frente, caiga a la derecha.
+           Es verde porque una sombra negra no se distinguiría del dorso, que también es oscuro. */
+        box-shadow: -5px 5px 0 var(--color-marca);
+    }
+
+    /* Quien pidió menos movimiento en su sistema ve un cambio de opacidad, sin giro. */
+    @media (prefers-reduced-motion: reduce) {
+        .flip-inner,
+        .flip:hover .flip-inner,
+        .flip.is-flipped .flip-inner {
+            transform: none;
+            transition: none;
+        }
+        .flip-cara {
+            transition: opacity 0.2s;
+        }
+        .flip-dorso,
+        .flip.is-flipped .flip-frente {
+            opacity: 0;
+        }
+        .flip.is-flipped .flip-dorso {
+            opacity: 1;
+            transform: none;
+            box-shadow: 5px 5px 0 var(--color-marca);
+        }
+    }
 }
