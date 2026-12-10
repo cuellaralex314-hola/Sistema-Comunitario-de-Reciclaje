@@ -1,9 +1,12 @@
 <?php
 
+use App\Http\Controllers\Admin\CategoriaController;
 use App\Http\Controllers\Admin\EstadisticaController;
+use App\Http\Controllers\Admin\ExportarEstadisticasController;
 use App\Http\Controllers\Admin\PanelController;
 use App\Http\Controllers\Admin\PuntoRecepcionController;
 use App\Http\Controllers\Admin\SolicitudController;
+use App\Http\Controllers\Admin\SugerenciaPuntoController as SugerenciaPuntoAdminController;
 use App\Http\Controllers\Admin\UsuarioController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegistroController;
@@ -13,6 +16,7 @@ use App\Http\Controllers\MaterialController;
 use App\Http\Controllers\NotificacionController;
 use App\Http\Controllers\PuntoVerdeController;
 use App\Http\Controllers\Recolector\RetiroController;
+use App\Http\Controllers\SugerenciaPuntoController;
 use App\Http\Controllers\Vecino\InicioController as InicioVecinoController;
 use App\Http\Controllers\Vecino\SolicitudController as SolicitudVecinoController;
 use Illuminate\Support\Facades\Route;
@@ -57,14 +61,29 @@ Route::middleware('auth')->group(function () {
         Route::post('/', [SolicitudVecinoController::class, 'store'])->name('store');
         Route::patch('/{solicitud}/cancelar', [SolicitudVecinoController::class, 'cancelar'])->name('cancelar');
     });
+
+    // Sugerencias de nuevos puntos verdes: quedan guardadas y se avisa a los admins.
+    Route::post('/puntos-verdes/sugerencias', [SugerenciaPuntoController::class, 'store'])
+        ->middleware('throttle:5,1')
+        ->name('puntos-verdes.sugerencias.store');
 });
 
 Route::middleware(['auth', 'rol:admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/', PanelController::class)->name('panel');
 
-    Route::get('/estadisticas', EstadisticaController::class)
-        ->name('estadisticas')
-        ->middleware('can:estadisticas.ver');
+    Route::middleware('can:estadisticas.ver')->group(function () {
+        Route::get('/estadisticas', EstadisticaController::class)->name('estadisticas');
+        Route::get('/estadisticas/exportar/csv', [ExportarEstadisticasController::class, 'csv'])->name('estadisticas.csv');
+        Route::get('/estadisticas/exportar/pdf', [ExportarEstadisticasController::class, 'pdf'])->name('estadisticas.pdf');
+    });
+
+    Route::middleware('can:categorias.gestionar')->group(function () {
+        Route::resource('categorias', CategoriaController::class)
+            ->except(['show', 'destroy'])
+            ->parameters(['categorias' => 'categoria']);
+        Route::patch('/categorias/{categoria}/activar', [CategoriaController::class, 'activar'])->name('categorias.activar');
+        Route::patch('/categorias/{categoria}/desactivar', [CategoriaController::class, 'desactivar'])->name('categorias.desactivar');
+    });
 
     Route::middleware('can:usuarios.gestionar')->prefix('usuarios')->name('usuarios.')->group(function () {
         Route::get('/', [UsuarioController::class, 'index'])->name('index');
@@ -79,6 +98,14 @@ Route::middleware(['auth', 'rol:admin'])->prefix('admin')->name('admin.')->group
     });
 
     Route::resource('puntos-verdes', PuntoRecepcionController::class)->except(['show']);
+    Route::patch('/puntos-verdes/{puntos_verde}/activar', [PuntoRecepcionController::class, 'activar'])
+        ->name('puntos-verdes.activar');
+
+    // Sugerencias de puntos verdes que envían los vecinos.
+    Route::middleware('can:puntos.gestionar')->prefix('sugerencias')->name('sugerencias.')->group(function () {
+        Route::get('/', [SugerenciaPuntoAdminController::class, 'index'])->name('index');
+        Route::patch('/{sugerencia}/estado', [SugerenciaPuntoAdminController::class, 'cambiarEstado'])->name('estado');
+    });
 });
 
 Route::middleware(['auth', 'rol:recolector'])->prefix('recolector')->name('recolector.')->group(function () {

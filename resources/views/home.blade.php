@@ -21,9 +21,11 @@
             </p>
             <div class="mt-9 flex flex-wrap gap-4">
                 @auth
-                    <a href="{{ route('solicitudes.create') }}" class="btn-cartel bg-marca text-lg text-white hover:bg-marca-oscuro">Pedir un retiro</a>
+                    @can('create', \App\Models\SolicitudRetiro::class)
+                        <a href="{{ route('solicitudes.create') }}" class="btn-cartel bg-marca text-lg text-white hover:bg-marca-oscuro">Pedir un retiro</a>
+                    @endcan
                 @else
-                    <a href="{{ route('register') }}" class="btn-cartel bg-marca text-lg text-white hover:bg-marca-oscuro">Sumate gratis</a>
+                    <a href="{{ route('register') }}" class="btn-cartel bg-marca text-lg text-white hover:bg-marca-oscuro">Sumate ya</a>
                 @endauth
                 <a href="#puntos" class="btn-cartel bg-white text-lg">¿Dónde llevo mis residuos?</a>
             </div>
@@ -39,7 +41,7 @@
                 <p class="mt-2 font-semibold">categorías para separar</p>
             </div>
             <div class="rounded-[22px] border-2 border-tinta bg-lima p-6 shadow-cartel">
-                <p class="text-5xl leading-none font-black">{{ $puntos->count() }}</p>
+                <p class="text-5xl leading-none font-black">{{ $totalPuntos }}</p>
                 <p class="mt-2 font-semibold">puntos verdes en la ciudad</p>
             </div>
         </div>

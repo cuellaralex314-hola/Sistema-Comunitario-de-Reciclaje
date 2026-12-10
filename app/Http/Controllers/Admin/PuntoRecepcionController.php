@@ -8,7 +8,9 @@ use App\Http\Requests\Admin\UpdatePuntoRecepcionRequest;
 use App\Models\Barrio;
 use App\Models\CategoriaResiduo;
 use App\Models\PuntoRecepcion;
+use App\Models\SugerenciaPunto;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
@@ -25,9 +27,25 @@ class PuntoRecepcionController extends Controller
         return view('admin.puntos-verdes.index', compact('puntos'));
     }
 
-    public function create(): View
+    public function create(Request $request): View
     {
-        return view('admin.puntos-verdes.create', $this->datosFormulario());
+        // «Crear punto» desde una sugerencia: precarga nombre, dirección y horario.
+        $sugerencia = $request->integer('sugerencia')
+            ? SugerenciaPunto::find($request->integer('sugerencia'))
+            : null;
+
+        if ($sugerencia && ! $request->session()->hasOldInput()) {
+            $request->session()->flashInput([
+                'nombre' => $sugerencia->nombre,
+                'direccion' => $sugerencia->direccion,
+                'horario' => $sugerencia->horarios,
+            ]);
+        }
+
+        return view('admin.puntos-verdes.create', [
+            ...$this->datosFormulario(),
+            'sugerencia' => $sugerencia,
+        ]);
     }
 
     public function store(StorePuntoRecepcionRequest $request): RedirectResponse
@@ -75,6 +93,15 @@ class PuntoRecepcionController extends Controller
         return redirect()
             ->route('admin.puntos-verdes.index')
             ->with('status', 'El punto de recepción se desactivó correctamente.');
+    }
+
+    public function activar(PuntoRecepcion $puntos_verde): RedirectResponse
+    {
+        $puntos_verde->forceFill(['activo' => true])->save();
+
+        return redirect()
+            ->route('admin.puntos-verdes.index')
+            ->with('status', 'El punto de recepción se activó correctamente.');
     }
 
     private function datosFormulario(?PuntoRecepcion $punto = null): array

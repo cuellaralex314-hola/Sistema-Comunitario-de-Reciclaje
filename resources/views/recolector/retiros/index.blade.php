@@ -15,6 +15,18 @@
         <div role="alert" class="rounded-xl border-2 border-tinta bg-red-200 p-4 font-semibold shadow-cartel-sm">{{ $errors->first() }}</div>
     @endif
 
+    <form method="GET" action="{{ route('recolector.retiros.index') }}" class="cartel flex flex-wrap items-center gap-1.5 p-4" aria-label="Filtrar retiros por estado">
+        @foreach (['' => 'Todos'] + $filtros as $valor => $texto)
+            <button type="submit" name="estado" value="{{ $valor }}"
+                @if ($estado === $valor) aria-pressed="true" @endif
+                @class([
+                    'inline-flex min-h-11 items-center rounded-xl border-2 border-tinta px-3.5 text-sm font-extrabold transition',
+                    'bg-tinta text-lima' => $estado === $valor,
+                    'bg-white hover:-translate-y-0.5 hover:shadow-cartel-sm' => $estado !== $valor,
+                ])>{{ $texto }}</button>
+        @endforeach
+    </form>
+
     @forelse ($retiros as $retiro)
         @php($enCurso = $retiro->estado === \App\Enums\EstadoSolicitud::EnProceso)
         <article class="cartel p-6">
@@ -78,7 +90,9 @@
             @endif
         </article>
     @empty
-        <p class="rounded-[22px] border-2 border-dashed border-tinta bg-white p-10 text-center text-lg font-semibold">No tenés retiros asignados por ahora.</p>
+        <p class="rounded-[22px] border-2 border-dashed border-tinta bg-white p-10 text-center text-lg font-semibold">
+            {{ $estado !== '' ? 'No tenés retiros con el estado seleccionado.' : 'No tenés retiros asignados por ahora.' }}
+        </p>
     @endforelse
 
     <div>{{ $retiros->links() }}</div>

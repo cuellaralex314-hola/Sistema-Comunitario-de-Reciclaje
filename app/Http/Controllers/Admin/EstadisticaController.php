@@ -23,6 +23,7 @@ class EstadisticaController extends Controller
             'porMaterial' => $datos['kg_por_categoria'],
             'porEstado' => $datos['por_estado'],
             'evolucionMensual' => $datos['evolucion_mensual'],
+            'impacto' => $datos['impacto'],
             'filtros' => ['desde' => $request->input('desde'), 'hasta' => $request->input('hasta')],
         ]);
     }

@@ -137,7 +137,7 @@ class MaterialPublicationsTest extends TestCase
     public function test_rechaza_un_estado_invalido(): void
     {
         $this->actingAs($this->vecino())
-            ->get(route('publications.index', ['estado' => Material::CANCELADO]))
+            ->get(route('publications.index', ['estado' => 'inexistente']))
             ->assertSessionHasErrors('estado');
     }
 
