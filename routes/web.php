@@ -18,6 +18,7 @@ use App\Http\Controllers\PuntoVerdeController;
 use App\Http\Controllers\Recolector\RetiroController;
 use App\Http\Controllers\SugerenciaPuntoController;
 use App\Http\Controllers\Vecino\InicioController as InicioVecinoController;
+use App\Http\Controllers\Vecino\PublicacionBarrioController;
 use App\Http\Controllers\Vecino\SolicitudController as SolicitudVecinoController;
 use Illuminate\Support\Facades\Route;
 
@@ -40,6 +41,9 @@ Route::middleware('auth')->group(function () {
     Route::post('/logout', [LoginController::class, 'destroy'])->name('logout');
 
     Route::get('/vecino', InicioVecinoController::class)->name('vecino.inicio');
+
+    // Lo que publicaron todos los vecinos y sigue disponible (con foto y nota, sin direcciones).
+    Route::get('/barrio/publicaciones', PublicacionBarrioController::class)->name('publicaciones.barrio');
 
     Route::get('/publicaciones/crear', [MaterialController::class, 'create'])->name('publications.create');
     Route::post('/publicaciones', [MaterialController::class, 'store'])->name('publications.store');

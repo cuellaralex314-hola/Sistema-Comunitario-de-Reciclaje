@@ -119,7 +119,27 @@
         </div>
     </section>
 
-    <div class="grid grid-cols-1 gap-8 lg:grid-cols-2">
+    {{-- Publicaciones del barrio: lo último de la comunidad, con foto y nota (sin dirección: es privada) --}}
+    <section class="cartel p-6 shadow-[8px_8px_0_var(--color-marca)] sm:p-8" aria-labelledby="titulo-publicaciones">
+        <div class="mb-6 flex flex-wrap items-end justify-between gap-3">
+            <div>
+                <h2 id="titulo-publicaciones" class="text-2xl font-black tracking-tight sm:text-3xl">Publicaciones del barrio</h2>
+                <p class="text-suave">Lo último que separaron tus vecinos, con foto y su nota.</p>
+            </div>
+            <a href="{{ route('publicaciones.barrio') }}" class="btn-cartel bg-lima">Ver todas →</a>
+        </div>
+        @if ($publicaciones->isEmpty())
+            <p class="rounded-2xl border-2 border-dashed border-tinta p-8 text-center font-semibold">Todavía no hay materiales publicados.</p>
+        @else
+            <div class="grid grid-cols-1 items-start gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                @foreach ($publicaciones as $material)
+                    @include('partials.tarjeta-publicacion', ['material' => $material])
+                @endforeach
+            </div>
+        @endif
+    </section>
+
+    <div class="grid grid-cols-1 gap-8">
         {{-- Puntos de recepción --}}
         <section class="cartel p-6 sm:p-8" aria-labelledby="titulo-puntos">
             <div class="mb-5 flex flex-wrap items-end justify-between gap-3">
@@ -154,30 +174,6 @@
             </div>
         </section>
 
-        {{-- Publicaciones de la comunidad (sin dirección: es un dato privado) --}}
-        <section class="cartel p-6 sm:p-8" aria-labelledby="titulo-publicaciones">
-            <div class="mb-5 flex flex-wrap items-end justify-between gap-3">
-                <div>
-                    <h2 id="titulo-publicaciones" class="text-2xl font-black tracking-tight">Publicaciones recientes</h2>
-                    <p class="text-sm text-suave">Lo último que ofreció la comunidad</p>
-                </div>
-            </div>
-            <div class="space-y-3">
-                @forelse ($publicaciones as $publicacion)
-                    <div class="rounded-2xl border-2 border-tinta p-4">
-                        <div class="flex items-center justify-between gap-2">
-                            <span class="rounded-md border-2 border-tinta bg-lima px-2 py-0.5 text-xs font-extrabold">{{ $publicacion->categoria->nombre }}</span>
-                            <span class="text-xs font-semibold text-suave">{{ $publicacion->created_at->locale('es')->diffForHumans() }}</span>
-                        </div>
-                        <h3 class="mt-2 font-extrabold">{{ $publicacion->descripcion }}</h3>
-                        <p class="text-sm">{{ (float) $publicacion->cantidad }} {{ $publicacion->unidad }}</p>
-                        <p class="mt-1 text-xs font-medium text-suave">Publicado por {{ $publicacion->vecino->name }}{{ $publicacion->vecino->barrio ? ' · B° '.$publicacion->vecino->barrio->nombre : '' }}</p>
-                    </div>
-                @empty
-                    <p class="py-6 text-center font-semibold">Todavía no hay materiales publicados.</p>
-                @endforelse
-            </div>
-        </section>
     </div>
 </div>
 @endsection

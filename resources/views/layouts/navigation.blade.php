@@ -16,6 +16,7 @@
         // Publicaciones solo para quien puede publicar (vecinos): el admin no publica materiales.
         if ($usuario->can('create', \App\Models\Material::class)) {
             $enlaces[] = ['Publicaciones', route('publications.index'), request()->routeIs('publications.*')];
+            $enlaces[] = ['Del barrio', route('publicaciones.barrio'), request()->routeIs('publicaciones.barrio')];
         }
         // El admin va al listado general; el resto, a sus propias solicitudes (T36).
         $enlaces[] = [
@@ -47,11 +48,11 @@
                     <span class="text-xl font-black tracking-tight">BarrioVerde</span>
                 </a>
 
-                <div class="hidden items-center gap-1 lg:flex">
+                <div class="hidden items-center gap-1 xl:flex">
                     @foreach ($enlaces as [$texto, $url, $activo])
                         <a href="{{ $url }}" @if ($activo) aria-current="page" @endif
                             @class([
-                                'rounded-lg border-2 px-3 py-1.5 text-sm font-bold transition',
+                                'whitespace-nowrap rounded-lg border-2 px-3 py-1.5 text-sm font-bold transition',
                                 'border-tinta bg-lima shadow-cartel-sm' => $activo,
                                 'border-transparent text-suave hover:border-tinta hover:text-tinta' => ! $activo,
                             ])>{{ $texto }}</a>
@@ -63,7 +64,7 @@
                 @auth
                     @include('partials.notificaciones-campana')
 
-                    <div class="hidden items-center gap-3 lg:flex">
+                    <div class="hidden items-center gap-3 xl:flex">
                         <span class="text-sm font-bold">{{ Auth::user()->name }}</span>
                         <form method="POST" action="{{ route('logout') }}">
                             @csrf
@@ -73,7 +74,7 @@
                         </form>
                     </div>
                 @else
-                    <div class="hidden items-center gap-4 lg:flex">
+                    <div class="hidden items-center gap-4 xl:flex">
                         <a href="{{ route('login') }}" class="text-sm font-bold hover:underline">Iniciar sesión</a>
                         <a href="{{ route('register') }}" class="btn-cartel bg-lima text-sm">Registrarse</a>
                     </div>
@@ -81,7 +82,7 @@
 
                 <button type="button" data-mobile-menu-toggle aria-controls="mobile-menu" aria-expanded="false"
                     aria-label="Abrir menú"
-                    class="inline-flex h-11 w-11 items-center justify-center rounded-xl border-2 border-tinta bg-white shadow-cartel-sm lg:hidden">
+                    class="inline-flex h-11 w-11 items-center justify-center rounded-xl border-2 border-tinta bg-white shadow-cartel-sm xl:hidden">
                     <svg class="h-6 w-6" stroke="currentColor" fill="none" viewBox="0 0 24 24" aria-hidden="true">
                         <path data-menu-icon="open" class="inline-flex"
                             stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"
@@ -95,7 +96,7 @@
         </div>
     </div>
 
-    <div id="mobile-menu" class="hidden border-t-2 border-tinta lg:hidden">
+    <div id="mobile-menu" class="hidden border-t-2 border-tinta xl:hidden">
         <div class="space-y-1 px-4 py-3">
             @foreach ($enlaces as [$texto, $url, $activo])
                 <a href="{{ $url }}" @if ($activo) aria-current="page" @endif

@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Services\FotoMaterialService;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -30,7 +32,7 @@ class Material extends Model
 
     protected $fillable = [
         'categoria_id', 'barrio_id', 'descripcion', 'cantidad', 'unidad',
-        'direccion_referencia', 'latitud', 'longitud', 'foto_path',
+        'direccion_referencia', 'latitud', 'longitud', 'foto_path', 'nota',
     ];
 
     protected $attributes = [
@@ -65,5 +67,13 @@ class Material extends Model
     {
         return $this->belongsToMany(SolicitudRetiro::class, 'solicitud_material', 'material_id', 'solicitud_id')
             ->withPivot('peso_real_kg');
+    }
+
+    /**
+     * URL pública de la foto, o null si no tiene. En la vista: $material->foto_url.
+     */
+    protected function fotoUrl(): Attribute
+    {
+        return Attribute::get(fn (): ?string => app(FotoMaterialService::class)->url($this->foto_path));
     }
 }
