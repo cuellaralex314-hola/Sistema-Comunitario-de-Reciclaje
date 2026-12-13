@@ -43,7 +43,10 @@
     <footer class="bg-tinta text-papel">
         <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-8 sm:px-6 lg:px-8">
             <p class="text-2xl font-black tracking-tight">BarrioVerde</p>
-            <p class="text-sm text-papel/80">&copy; {{ date('Y') }} Sistema Comunitario de Gestión y Reciclaje de Residuos · TUP UTN Formosa</p>
+            <div class="text-sm text-papel/80 sm:text-right">
+                <p>&copy; {{ date('Y') }} Sistema Comunitario de Gestión y Reciclaje de Residuos · TUP UTN Formosa</p>
+                <p>Contacto: <a href="mailto:barrioverde.formosa@gmail.com" class="underline underline-offset-2">barrioverde.formosa@gmail.com</a></p>
+            </div>
         </div>
     </footer>
 
