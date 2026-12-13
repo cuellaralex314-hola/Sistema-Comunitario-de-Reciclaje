@@ -69,4 +69,16 @@ class PuntosVerdesRoutingTest extends TestCase
             ->assertDontSee('<script>alert(1)</script>', false)
             ->assertSee('&lt;script&gt;alert(1)&lt;/script&gt;', false);
     }
+
+    public function test_las_tarjetas_de_puntos_son_botones_usables_con_teclado(): void
+    {
+        PuntoRecepcion::query()->delete();
+        PuntoRecepcion::factory()->create(['nombre' => 'Punto Teclado', 'activo' => true]);
+
+        $content = $this->get(route('puntos-verdes.index'))->assertOk()->getContent();
+
+        // Un <button> recibe el foco con Tab y se activa con Enter o Espacio; un <div> no.
+        $this->assertMatchesRegularExpression('/<button type="button" data-map-point/', $content);
+        $this->assertStringNotContainsString('<div data-map-point', $content);
+    }
 }
