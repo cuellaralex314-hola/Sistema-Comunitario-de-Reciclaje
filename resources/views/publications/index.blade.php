@@ -62,7 +62,12 @@
             @foreach ($publicaciones as $material)
                 <article class="cartel p-6">
                     <div class="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
-                        <div class="space-y-2">
+                        <div class="flex min-w-0 gap-4">
+                        @if ($material->foto_url)
+                            <img src="{{ $material->foto_url }}" alt="Foto de {{ $material->descripcion }}"
+                                class="h-24 w-32 shrink-0 rounded-lg border-2 border-tinta object-cover">
+                        @endif
+                        <div class="min-w-0 space-y-2">
                             <div class="flex flex-wrap items-center gap-2">
                                 <h2 class="text-xl font-extrabold">{{ $material->descripcion }}</h2>
                                 <span @class([
@@ -80,7 +85,11 @@
                             <p class="text-sm text-tinta">
                                 {{ $material->cantidad }} {{ $material->unidad }} · {{ $material->direccion_referencia }}
                             </p>
+                            @if ($material->nota)
+                                <p class="text-sm"><span class="font-bold">Tu nota:</span> {{ $material->nota }}</p>
+                            @endif
                             <p class="text-xs text-suave">Publicado {{ $material->created_at->format('d/m/Y') }}</p>
+                        </div>
                         </div>
 
                         <div class="flex shrink-0 gap-2">

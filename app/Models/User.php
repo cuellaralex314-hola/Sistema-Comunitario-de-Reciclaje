@@ -92,6 +92,17 @@ class User extends Authenticatable
         return (int) $this->rol_id === Rol::ADMIN;
     }
 
+    /**
+     * Cómo se muestra el vecino a otros vecinos: nombre e inicial del
+     * apellido ("María G."). El nombre completo y la dirección son privados.
+     */
+    public function nombrePublico(): string
+    {
+        $inicial = mb_substr(trim((string) $this->apellido), 0, 1);
+
+        return $inicial === '' ? $this->name : $this->name.' '.mb_strtoupper($inicial).'.';
+    }
+
     public function sugerenciasPunto(): HasMany
     {
         return $this->hasMany(SugerenciaPunto::class, 'user_id');

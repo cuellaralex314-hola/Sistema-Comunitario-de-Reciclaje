@@ -7,6 +7,7 @@ use App\Http\Requests\Materiales\StoreMaterialRequest;
 use App\Http\Requests\Materiales\UpdateMaterialRequest;
 use App\Models\CategoriaResiduo;
 use App\Models\Material;
+use App\Services\FotoMaterialService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -51,13 +52,14 @@ class MaterialController extends Controller
         ]);
     }
 
-    public function store(StoreMaterialRequest $request): RedirectResponse
+    public function store(StoreMaterialRequest $request, FotoMaterialService $fotos): RedirectResponse
     {
         Gate::authorize('create', Material::class);
 
-        $request->user()->materiales()->create(
-            $this->datosPersistibles($request->validated()),
-        );
+        $datos = $this->datosPersistibles($request->validated());
+        $datos['foto_path'] = $request->hasFile('foto') ? $fotos->guardar($request->file('foto')) : null;
+
+        $request->user()->materiales()->create($datos);
 
         return redirect()
             ->route('publications.index')
@@ -79,11 +81,22 @@ class MaterialController extends Controller
         ]);
     }
 
-    public function update(UpdateMaterialRequest $request, Material $material): RedirectResponse
+    public function update(UpdateMaterialRequest $request, Material $material, FotoMaterialService $fotos): RedirectResponse
     {
         Gate::authorize('update', $material);
 
-        $material->update($this->datosPersistibles($request->validated()));
+        $datos = $this->datosPersistibles($request->validated());
+
+        // Foto nueva: reemplaza (y borra) la anterior. Sin foto nueva y con
+        // "quitar foto" tildado: se borra. Si no, la foto queda como estaba.
+        if ($request->hasFile('foto')) {
+            $datos['foto_path'] = $fotos->reemplazar($material->foto_path, $request->file('foto'));
+        } elseif ($request->boolean('quitar_foto')) {
+            $fotos->eliminar($material->foto_path);
+            $datos['foto_path'] = null;
+        }
+
+        $material->update($datos);
 
         return redirect()
             ->route('publications.index')
@@ -125,6 +138,7 @@ class MaterialController extends Controller
             'cantidad' => $datos['quantity'],
             'unidad' => $datos['unit'],
             'direccion_referencia' => $datos['direccion'],
+            'nota' => $datos['nota'] ?? null,
         ];
     }
 }

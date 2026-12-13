@@ -71,7 +71,18 @@
                         <p class="text-sm font-extrabold tracking-wider uppercase">Peso real retirado</p>
                         @foreach ($retiro->materiales as $material)
                             <label class="flex flex-wrap items-center gap-3">
-                                <span class="min-w-0 flex-1 font-semibold">{{ $material->categoria->nombre }}: <span class="font-normal text-suave">{{ $material->descripcion }}</span></span>
+                                {{-- La foto y la nota del vecino ayudan a saber qué se va a encontrar antes de ir --}}
+                                @if ($material->foto_url)
+                                    <a href="{{ $material->foto_url }}" target="_blank" rel="noopener" title="Ver la foto en grande">
+                                        <img src="{{ $material->foto_url }}" alt="Foto: {{ $material->descripcion }}"
+                                            class="h-16 w-20 rounded-lg border-2 border-tinta object-cover">
+                                    </a>
+                                @endif
+                                <span class="min-w-0 flex-1 font-semibold">{{ $material->categoria->nombre }}: <span class="font-normal text-suave">{{ $material->descripcion }}</span>
+                                    @if ($material->nota)
+                                        <span class="mt-0.5 block text-sm font-normal"><span class="font-bold">Nota del vecino:</span> {{ $material->nota }}</span>
+                                    @endif
+                                </span>
                                 <span class="flex items-center gap-2">
                                     <input type="text" inputmode="decimal" name="pesos[{{ $material->id }}]" required placeholder="Ej. 2,5"
                                         value="{{ old('pesos.'.$material->id) }}"
