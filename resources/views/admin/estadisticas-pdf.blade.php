@@ -57,6 +57,7 @@
             Equivale a <span class="eq">≈ {{ $fmt($impacto['arboles']) }} árboles</span> absorbiendo CO₂ durante un año
             o a <span class="eq">≈ {{ $fmt($impacto['km_auto'], 0) }} km</span> que un auto no recorrió.
         </div>
+        <div style="margin-top: 6px; font-size: 10px;">Estimación orientativa calculada con factores promedio por categoría; no es una medición ambiental.</div>
     </div>
 
     @if ($impacto['por_categoria'] !== [])
@@ -112,7 +113,8 @@
         @endforeach
     </table>
 
-    <h2>Retiros completados por mes</h2>
+    <h2>Retiros completados por mes ({{ $datos['evolucion_mensual']['rango'] }})</h2>
+    <p style="margin: 0 0 6px; font-size: 10px; color: #555;">Siempre 6 meses hasta el fin del período, para ver la tendencia.</p>
     <table class="datos">
         @foreach ($datos['evolucion_mensual']['labels'] as $i => $mes)
             @php($cantidad = $datos['evolucion_mensual']['valores'][$i])

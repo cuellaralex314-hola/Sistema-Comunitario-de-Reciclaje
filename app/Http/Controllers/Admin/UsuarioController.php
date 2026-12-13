@@ -8,6 +8,7 @@ use App\Models\Rol;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 /**
@@ -65,6 +66,25 @@ class UsuarioController extends Controller
         $usuario->save();
 
         return back()->with('status', "Rol de {$usuario->name} {$usuario->apellido} actualizado a {$usuario->fresh()->rol->nombre}.");
+    }
+
+    /**
+     * Le pone al usuario una contraseña temporal al azar, que se muestra una
+     * sola vez. El sistema no envía correos: el admin se la pasa en persona.
+     */
+    public function restablecerContrasena(Request $request, User $usuario): RedirectResponse
+    {
+        if ($usuario->is($request->user())) {
+            return back()->with('error', 'Tu propia contraseña se cambia desde «Mi cuenta».');
+        }
+
+        $temporal = Str::password(12, symbols: false);
+        $usuario->cambiarContrasena($temporal);
+
+        return back()->with('contrasena_temporal', [
+            'usuario' => "{$usuario->name} {$usuario->apellido}",
+            'clave' => $temporal,
+        ]);
     }
 
     /**

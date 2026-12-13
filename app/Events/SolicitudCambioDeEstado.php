@@ -25,5 +25,7 @@ class SolicitudCambioDeEstado
         public ?EstadoSolicitud $anterior,
         public EstadoSolicitud $nuevo,
         public ?User $actor,
+        /** Solo al reasignar: quien tenía el retiro hasta ahora. */
+        public ?User $recolectorAnterior = null,
     ) {}
 }

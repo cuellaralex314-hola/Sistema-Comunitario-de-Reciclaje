@@ -78,6 +78,7 @@
                     {{ number_format($impacto['co2_total'], 1, ',', '.') }} kg de CO₂ evitados
                 </h2>
                 <p class="mt-1 text-sm text-white/80">Kilos reciclados × factor de CO₂ de cada categoría.</p>
+                <p class="mt-1 text-sm font-bold text-lima">Estimación orientativa con factores promedio, no una medición.</p>
             </div>
             <div class="flex flex-wrap gap-3">
                 <div class="rounded-xl border-2 border-tinta bg-lima px-4 py-3 text-tinta">
@@ -141,7 +142,7 @@
     <div class="bg-white rounded-2xl border-2 border-tinta p-6 shadow-cartel">
         <div class="mb-4">
             <h2 class="text-base font-semibold text-tinta">Evolución Mensual de Retiros Completados</h2>
-            <p class="text-xs text-suave">Seis meses, hasta el fin del período elegido</p>
+            <p class="text-xs text-suave">{{ $evolucionMensual['rango'] }}: siempre muestra 6 meses hasta el fin del período, para ver la tendencia (no lo recorta el «Desde»).</p>
         </div>
         <div class="relative h-64">
             <canvas id="chartEvolucion" aria-label="Gráfico de líneas de evolución mensual de retiros" role="img"></canvas>

@@ -46,7 +46,7 @@ class SolicitudController extends Controller
 
                 $q->where(function ($q) use ($texto, $numero) {
                     $q->where('direccion', 'like', $texto)
-                        ->orWhereHas('vecino', fn ($v) => $v->where('name', 'like', $texto))
+                        ->orWhereHas('vecino', fn ($v) => $v->whereRaw("CONCAT_WS(' ', name, apellido) LIKE ?", [$texto]))
                         ->orWhereHas('barrio', fn ($b) => $b->where('nombre', 'like', $texto));
 
                     if ($numero > 0) {
@@ -88,6 +88,16 @@ class SolicitudController extends Controller
         $this->estados->asignar($solicitud, $recolector, $request->user());
 
         return back()->with('status', "Solicitud #{$solicitud->id} asignada a {$recolector->name}.");
+    }
+
+    public function reasignar(AsignarRecolectorRequest $request, SolicitudRetiro $solicitud): RedirectResponse
+    {
+        Gate::authorize('asignar', $solicitud);
+
+        $recolector = User::findOrFail($request->validated('recolector_id'));
+        $this->estados->reasignar($solicitud, $recolector, $request->user());
+
+        return back()->with('status', "Solicitud #{$solicitud->id} reasignada a {$recolector->name}.");
     }
 
     public function rechazar(RechazarSolicitudRequest $request, SolicitudRetiro $solicitud): RedirectResponse

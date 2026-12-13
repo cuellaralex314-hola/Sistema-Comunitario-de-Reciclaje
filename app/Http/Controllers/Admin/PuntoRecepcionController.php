@@ -34,17 +34,16 @@ class PuntoRecepcionController extends Controller
             ? SugerenciaPunto::find($request->integer('sugerencia'))
             : null;
 
-        if ($sugerencia && ! $request->session()->hasOldInput()) {
-            $request->session()->flashInput([
-                'nombre' => $sugerencia->nombre,
-                'direccion' => $sugerencia->direccion,
-                'horario' => $sugerencia->horarios,
-            ]);
-        }
-
         return view('admin.puntos-verdes.create', [
             ...$this->datosFormulario(),
             'sugerencia' => $sugerencia,
+            // Va a la vista y no a la sesión: en la sesión aparecería también
+            // en el próximo formulario que abra el admin.
+            'precarga' => $sugerencia ? [
+                'nombre' => $sugerencia->nombre,
+                'direccion' => $sugerencia->direccion,
+                'horario' => $sugerencia->horarios,
+            ] : [],
         ]);
     }
 
@@ -52,12 +51,20 @@ class PuntoRecepcionController extends Controller
     {
         $datos = $request->validated();
         $categoriaIds = $datos['categorias'];
-        unset($datos['categorias']);
+        $sugerenciaId = $datos['sugerencia_id'] ?? null;
+        unset($datos['categorias'], $datos['sugerencia_id']);
         $datos['activo'] = true;
 
-        DB::transaction(function () use ($datos, $categoriaIds): void {
+        DB::transaction(function () use ($datos, $categoriaIds, $sugerenciaId): void {
             $punto = PuntoRecepcion::create($datos);
             $punto->categorias()->sync($categoriaIds);
+
+            // La sugerencia ya se convirtió en un punto: sale de las pendientes.
+            if ($sugerenciaId) {
+                SugerenciaPunto::findOrFail($sugerenciaId)
+                    ->forceFill(['estado' => SugerenciaPunto::REVISADA, 'revisada_at' => now()])
+                    ->save();
+            }
         });
 
         return redirect()
@@ -106,14 +113,19 @@ class PuntoRecepcionController extends Controller
 
     private function datosFormulario(?PuntoRecepcion $punto = null): array
     {
+        $seleccionadas = $punto?->categorias->pluck('id')->all() ?? [];
+
         return [
             'punto' => $punto,
             'barrios' => Barrio::query()->orderBy('nombre')->get(),
+            // También las desactivadas que el punto ya tiene: si no se mostraran,
+            // al guardar se perderían sin aviso.
             'categorias' => CategoriaResiduo::query()
                 ->where('activo', true)
+                ->orWhereIn('id', $seleccionadas)
                 ->orderBy('nombre')
                 ->get(),
-            'categoriasSeleccionadas' => $punto?->categorias->pluck('id')->all() ?? [],
+            'categoriasSeleccionadas' => $seleccionadas,
             'action' => $punto
                 ? route('admin.puntos-verdes.update', $punto)
                 : route('admin.puntos-verdes.store'),

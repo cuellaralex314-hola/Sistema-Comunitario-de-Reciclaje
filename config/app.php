@@ -65,7 +65,9 @@ return [
     |
     */
 
-    'timezone' => 'UTC',
+    // Hora de Formosa (UTC-3, sin horario de verano). Si se cambia, ajustar también
+    // 'timezone' de la conexión mysql en config/database.php.
+    'timezone' => 'America/Argentina/Cordoba',
 
     /*
     |--------------------------------------------------------------------------

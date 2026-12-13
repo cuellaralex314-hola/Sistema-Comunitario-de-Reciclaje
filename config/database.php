@@ -55,6 +55,9 @@ return [
             'unix_socket' => env('DB_SOCKET', ''),
             'charset' => env('DB_CHARSET', 'utf8mb4'),
             'collation' => env('DB_COLLATION', 'utf8mb4_unicode_ci'),
+            // Igual que app.timezone: MySQL convierte las columnas TIMESTAMP a esta hora al
+            // leer y escribir, así las fechas guardadas antes en UTC se leen bien.
+            'timezone' => '-03:00',
             'prefix' => '',
             'prefix_indexes' => true,
             'strict' => true,

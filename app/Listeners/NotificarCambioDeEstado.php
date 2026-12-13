@@ -17,6 +17,7 @@ use Illuminate\Support\Collection;
  *
  *   creada (pendiente)  -> los administradores activos
  *   asignada            -> el vecino y el recolector asignado
+ *   reasignada          -> los mismos, y el recolector que la tenía antes
  *   completada          -> el vecino, con los kg retirados
  *   rechazada           -> el vecino, con el motivo
  *   cancelada           -> nadie (la cancela el propio vecino)
@@ -67,7 +68,9 @@ class NotificarCambioDeEstado
         $this->avisar(
             collect([$solicitud->vecino]),
             $evento,
-            "Solicitud {$numero} asignada",
+            $evento->anterior === EstadoSolicitud::EnProceso
+                ? "Solicitud {$numero} reasignada"
+                : "Solicitud {$numero} asignada",
             "La retira {$recolector?->name} el {$solicitud->fecha_preferida->format('d/m')} ({$solicitud->franja_horaria}).",
             route('solicitudes.index'),
         );
@@ -77,6 +80,14 @@ class NotificarCambioDeEstado
             $evento,
             "Te asignaron el retiro {$numero}",
             "{$solicitud->direccion} · {$solicitud->fecha_preferida->format('d/m')} ({$solicitud->franja_horaria})",
+            route('recolector.retiros.index'),
+        );
+
+        $this->avisar(
+            collect([$evento->recolectorAnterior]),
+            $evento,
+            "El retiro {$numero} ya no está a tu cargo",
+            'Un administrador se lo asignó a otro recolector.',
             route('recolector.retiros.index'),
         );
     }

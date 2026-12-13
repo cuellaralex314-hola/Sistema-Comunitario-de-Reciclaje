@@ -48,10 +48,12 @@
                             </p>
                         @endif
                         @foreach ($puntosVerdes as $punto)
-                            <div data-map-point data-lat="{{ $punto['lat'] }}" data-lng="{{ $punto['lng'] }}" data-zoom="{{ $punto['zoom'] }}"
-                                class="p-3.5 rounded-lg border-2 border-tinta bg-papel hover:bg-lima transition cursor-pointer shadow-2xs">
-                                <div class="flex items-start justify-between gap-2">
-                                    <div class="flex flex-wrap gap-1">
+                            {{-- Es un <button>: se puede usar con el teclado (Tab para llegar, Enter o Espacio para centrar el mapa).
+                                 Adentro van solo <span> porque un botón no puede contener <div>, <h3> ni <p>. --}}
+                            <button type="button" data-map-point data-lat="{{ $punto['lat'] }}" data-lng="{{ $punto['lng'] }}" data-zoom="{{ $punto['zoom'] }}"
+                                class="block w-full cursor-pointer rounded-lg border-2 border-tinta bg-papel p-3.5 text-left shadow-2xs transition hover:bg-lima focus-visible:bg-lima focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-marca">
+                                <span class="flex items-start justify-between gap-2">
+                                    <span class="flex flex-wrap gap-1">
                                         @forelse ($punto['categorias'] as $categoria)
                                             <span class="rounded-md border border-tinta/30 bg-lima px-2 py-0.5 text-xs font-bold text-tinta"
                                                 @if ($categoria['color']) style="background-color: {{ $categoria['color'] }}22; color: {{ $categoria['color'] }}" @endif>
@@ -60,7 +62,7 @@
                                         @empty
                                             <span class="text-xs font-semibold px-2 py-0.5 rounded bg-papel text-suave">Multimaterial</span>
                                         @endforelse
-                                    </div>
+                                    </span>
                                     @if ($punto['abierto'] === null)
                                         <span class="shrink-0 rounded-md border-2 border-tinta bg-papel px-2 py-0.5 text-xs font-extrabold">Ver horario</span>
                                     @else
@@ -68,11 +70,11 @@
                                             {{ $punto['abierto'] ? 'Abierto' : 'Cerrado' }}
                                         </span>
                                     @endif
-                                </div>
-                                <h3 class="mt-1 font-extrabold">{{ $punto['nombre'] }}</h3>
-                                <p data-point-address class="text-xs text-suave mt-0.5">{{ $punto['direccion'] }}</p>
-                                <p data-point-hours class="text-xs text-suave mt-1">{{ $punto['horario'] }}</p>
-                            </div>
+                                </span>
+                                <span data-point-title class="mt-1 block font-extrabold">{{ $punto['nombre'] }}</span>
+                                <span data-point-address class="mt-0.5 block text-xs text-suave">{{ $punto['direccion'] }}</span>
+                                <span data-point-hours class="mt-1 block text-xs text-suave">{{ $punto['horario'] }}</span>
+                            </button>
                         @endforeach
                     </div>
                 </div>
@@ -185,7 +187,7 @@
             pointCards.forEach(card => {
                 const lat = Number(card.dataset.lat);
                 const lng = Number(card.dataset.lng);
-                const title = card.querySelector('h3').textContent.trim();
+                const title = card.querySelector('[data-point-title]').textContent.trim();
                 const address = card.querySelector('[data-point-address]').textContent.trim();
                 const hours = card.querySelector('[data-point-hours]').textContent.trim();
                 const marker = L.marker([lat, lng]).addTo(map);
