@@ -166,6 +166,10 @@ class EstadisticasService
             $valores[] = (int) ($porMes[$mes->format('Y-m')] ?? 0);
         }
 
-        return ['labels' => $labels, 'valores' => $valores];
+        // "rango" dice en palabras qué meses abarca (ej. "Jul 2026 a Dic 2026"): el gráfico no
+        // usa el "Desde" del filtro, siempre muestra 6 meses para que se vea la tendencia.
+        $rango = $meses[$inicio->month - 1].' '.$inicio->year.' a '.$meses[$fin->month - 1].' '.$fin->year;
+
+        return ['labels' => $labels, 'valores' => $valores, 'rango' => $rango];
     }
 }
