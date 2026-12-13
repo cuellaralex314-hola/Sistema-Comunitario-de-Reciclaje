@@ -74,15 +74,46 @@ class CategoriasAdminTest extends TestCase
             ->assertSessionHasErrors(['nombre', 'color_hex']);
     }
 
-    public function test_el_admin_edita_una_categoria(): void
+    public function test_el_admin_edita_una_categoria_sin_cambiar_su_slug(): void
     {
-        $categoria = CategoriaResiduo::factory()->create(['nombre' => 'Viejo nombre']);
+        $categoria = CategoriaResiduo::factory()->create(['nombre' => 'Viejo nombre', 'slug' => 'viejo-nombre']);
 
         $this->actingAs(User::factory()->admin()->create())
             ->put(route('admin.categorias.update', $categoria), $this->datos(['nombre' => 'Nuevo nombre']))
             ->assertRedirect(route('admin.categorias.index'));
 
-        $this->assertSame('nuevo-nombre', $categoria->fresh()->slug);
+        $this->assertSame('Nuevo nombre', $categoria->fresh()->nombre);
+        $this->assertSame('viejo-nombre', $categoria->fresh()->slug);
+    }
+
+    /** Así falló el despliegue del 12/12/2026: editar la categoría le cambiaba el slug y el seeder la duplicaba. */
+    public function test_se_puede_volver_a_sembrar_despues_de_editar_una_categoria(): void
+    {
+        $categoria = CategoriaResiduo::where('slug', 'organicos')->firstOrFail();
+        $total = CategoriaResiduo::count();
+
+        $this->actingAs(User::factory()->admin()->create())
+            ->put(route('admin.categorias.update', $categoria), $this->datos(['nombre' => $categoria->nombre]))
+            ->assertSessionHasNoErrors();
+
+        $this->seed();
+
+        $this->assertSame($total, CategoriaResiduo::count());
+        $this->assertSame('organicos', $categoria->fresh()->slug);
+    }
+
+    public function test_la_migracion_repara_los_slugs_ya_cambiados(): void
+    {
+        $organicos = CategoriaResiduo::where('slug', 'organicos')->firstOrFail();
+        $organicos->update(['slug' => 'organicos-y-compost']);
+        $propia = CategoriaResiduo::factory()->create(['nombre' => 'Corcho', 'slug' => 'corcho']);
+
+        $migracion = require database_path('migrations/2026_12_12_230000_restaurar_slugs_de_categorias.php');
+        $migracion->up();
+
+        $this->assertSame('organicos', $organicos->fresh()->slug);
+        $this->assertSame('corcho', $propia->fresh()->slug);
+        $this->seed();
     }
 
     public function test_desactivar_oculta_la_categoria_de_la_guia_y_activar_la_vuelve_a_mostrar(): void
