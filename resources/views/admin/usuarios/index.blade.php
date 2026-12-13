@@ -12,6 +12,14 @@
         <p class="mt-3 max-w-3xl text-lg text-suave">Cambiá el rol de cada usuario o desactivá su cuenta. Las cuentas desactivadas no pueden iniciar sesión, pero se conserva su historial.</p>
     </div>
 
+    @if ($temporal = session('contrasena_temporal'))
+        <div role="status" class="mb-6 rounded-xl border-2 border-tinta bg-lima p-4 shadow-cartel-sm">
+            <p class="font-extrabold">Contraseña temporal de {{ $temporal['usuario'] }}:
+                <code class="rounded-md border-2 border-tinta bg-white px-2 py-0.5 font-mono select-all">{{ $temporal['clave'] }}</code>
+            </p>
+            <p class="mt-2 text-sm">Anotala ahora: no se vuelve a mostrar. Pasásela en privado y pedile que la cambie desde «Mi cuenta».</p>
+        </div>
+    @endif
     @if (session('error'))
         <div class="mb-4 p-4 bg-red-100 border border-red-400 text-red-700 rounded-lg">{{ session('error') }}</div>
     @endif
@@ -108,6 +116,12 @@
                                         ])>
                                         {{ $usuario->activo ? 'Desactivar' : 'Reactivar' }}
                                     </button>
+                                </form>
+                                <form method="POST" action="{{ route('admin.usuarios.contrasena', $usuario) }}" class="mt-2"
+                                      onsubmit="return confirm({{ \Illuminate\Support\Js::from('¿Restablecer la contraseña de '.$usuario->name.' '.$usuario->apellido.'? La actual deja de funcionar y se cierran sus sesiones.') }});">
+                                    @csrf
+                                    @method('PATCH')
+                                    <button type="submit" class="text-xs font-bold whitespace-nowrap underline underline-offset-2 hover:text-marca">Restablecer contraseña</button>
                                 </form>
                             @endunless
                         </td>

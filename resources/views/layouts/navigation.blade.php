@@ -64,7 +64,9 @@
                     @include('partials.notificaciones-campana')
 
                     <div class="hidden items-center gap-3 lg:flex">
-                        <span class="text-sm font-bold">{{ Auth::user()->name }}</span>
+                        <a href="{{ route('cuenta.edit') }}" @if (request()->routeIs('cuenta.*')) aria-current="page" @endif
+                            class="text-sm leading-tight font-bold underline-offset-4 hover:underline">{{ Auth::user()->name }}
+                            <span class="block text-xs font-semibold whitespace-nowrap text-suave">Mi cuenta</span></a>
                         <form method="POST" action="{{ route('logout') }}">
                             @csrf
                             <button type="submit" class="text-sm font-semibold text-suave underline-offset-4 hover:text-tinta hover:underline">
@@ -109,6 +111,7 @@
         <div class="border-t-2 border-tinta px-4 py-4">
             @auth
                 <p class="text-base font-bold">{{ Auth::user()->name }}</p>
+                <a href="{{ route('cuenta.edit') }}" class="mt-2 block text-base font-semibold text-suave hover:text-tinta">Mi cuenta · Cambiar contraseña</a>
                 <form method="POST" action="{{ route('logout') }}" class="mt-2">
                     @csrf
                     <button type="submit" class="text-base font-semibold text-suave hover:text-tinta">

@@ -204,15 +204,15 @@
                     <h2 class="text-base font-semibold text-tinta">Referencia en mapa</h2>
                     <button
                         type="button"
-                        id="btn-centrar-formosa"
+                        id="btn-quitar-marca"
                         class="text-xs font-medium text-marca-oscuro hover:underline"
                     >
-                        Centrar en Formosa
+                        Quitar marca
                     </button>
                 </div>
 
                 <p class="text-xs text-suave">
-                    Opcional: ajustá el pin para indicar dónde se retiran los materiales.
+                    Opcional: tocá el mapa para marcar dónde se retiran los materiales. El recolector va a ver esa ubicación.
                 </p>
 
                 <div id="map-solicitud-retiro" class="rounded-lg border-2 border-tinta"></div>
@@ -224,7 +224,7 @@
                             type="text"
                             id="latitud"
                             name="latitud"
-                            value="{{ old('latitud', '-26.184900') }}"
+                            value="{{ old('latitud') }}"
                             class="campo mt-1 font-mono"
                         />
                     </div>
@@ -234,7 +234,7 @@
                             type="text"
                             id="longitud"
                             name="longitud"
-                            value="{{ old('longitud', '-58.173100') }}"
+                            value="{{ old('longitud') }}"
                             class="campo mt-1 font-mono"
                         />
                     </div>
@@ -270,40 +270,61 @@
         document.addEventListener('DOMContentLoaded', () => {
             const latInput = document.getElementById('latitud');
             const lngInput = document.getElementById('longitud');
-            const btnCentrar = document.getElementById('btn-centrar-formosa');
+            const btnQuitar = document.getElementById('btn-quitar-marca');
 
             const defaultLat = -26.1849;
             const defaultLng = -58.1731;
 
-            const lat = parseFloat(latInput?.value) || defaultLat;
-            const lng = parseFloat(lngInput?.value) || defaultLng;
-
-            const map = L.map('map-solicitud-retiro').setView([lat, lng], 13);
+            const map = L.map('map-solicitud-retiro').setView([defaultLat, defaultLng], 13);
 
             L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
                 maxZoom: 19,
                 attribution: '&copy; OpenStreetMap contributors'
             }).addTo(map);
 
-            const marker = L.marker([lat, lng], { draggable: true }).addTo(map);
+            // Sin marca hasta que el vecino toque el mapa: así no se envía una ubicación que no eligió.
+            let marker = null;
 
-            function setCoords(newLat, newLng, recenter = false) {
+            function ponerMarca(lat, lng) {
+                if (marker) {
+                    marker.setLatLng([lat, lng]);
+                    return;
+                }
+                marker = L.marker([lat, lng], { draggable: true }).addTo(map);
+                marker.on('dragend', () => {
+                    const pos = marker.getLatLng();
+                    setCoords(pos.lat, pos.lng);
+                });
+            }
+
+            // Coordenadas escritas a mano (o que vuelven después de un error del formulario).
+            function leerCampos() {
+                const lat = parseFloat(latInput.value);
+                const lng = parseFloat(lngInput.value);
+                if (Number.isFinite(lat) && Number.isFinite(lng) && Math.abs(lat) <= 90 && Math.abs(lng) <= 180) {
+                    ponerMarca(lat, lng);
+                    map.setView([lat, lng], map.getZoom());
+                }
+            }
+
+            function setCoords(newLat, newLng) {
                 const fixedLat = Number(newLat).toFixed(6);
                 const fixedLng = Number(newLng).toFixed(6);
                 latInput.value = fixedLat;
                 lngInput.value = fixedLng;
-                marker.setLatLng([fixedLat, fixedLng]);
-                if (recenter) {
-                    map.setView([fixedLat, fixedLng], map.getZoom());
-                }
+                ponerMarca(fixedLat, fixedLng);
             }
 
-            map.on('click', (e) => setCoords(e.latlng.lat, e.latlng.lng, false));
-            marker.on('dragend', () => {
-                const pos = marker.getLatLng();
-                setCoords(pos.lat, pos.lng, false);
+            map.on('click', (e) => setCoords(e.latlng.lat, e.latlng.lng));
+            latInput.addEventListener('change', leerCampos);
+            lngInput.addEventListener('change', leerCampos);
+            btnQuitar?.addEventListener('click', () => {
+                marker?.remove();
+                marker = null;
+                latInput.value = '';
+                lngInput.value = '';
             });
-            btnCentrar?.addEventListener('click', () => setCoords(defaultLat, defaultLng, true));
+            leerCampos();
 
             setTimeout(() => map.invalidateSize(), 200);
         });

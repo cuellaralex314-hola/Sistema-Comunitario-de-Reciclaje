@@ -43,6 +43,23 @@ class SolicitudRetiro extends Model
         ];
     }
 
+    /**
+     * Centro de Formosa: hasta el 12/12/2026 el formulario lo enviaba siempre,
+     * aunque el vecino no tocara el mapa. No es una ubicación real.
+     */
+    private const UBICACION_POR_DEFECTO = ['-26.1849000', '-58.1731000'];
+
+    /** Enlace al punto que marcó el vecino, o null si no marcó ninguno. */
+    public function urlMapa(): ?string
+    {
+        if ($this->latitud === null || $this->longitud === null
+            || [$this->latitud, $this->longitud] === self::UBICACION_POR_DEFECTO) {
+            return null;
+        }
+
+        return "https://www.google.com/maps/search/?api=1&query={$this->latitud},{$this->longitud}";
+    }
+
     public function vecino(): BelongsTo
     {
         return $this->belongsTo(User::class, 'vecino_id');

@@ -150,6 +150,9 @@
                                 <p class="font-medium text-tinta">{{ $solicitud->vecino?->name }} {{ $solicitud->vecino?->apellido }}</p>
                                 <p class="text-xs text-suave">{{ $solicitud->direccion }}</p>
                                 <p class="text-xs text-suave">{{ $solicitud->barrio?->nombre ?? 'Sin barrio' }} · {{ $solicitud->telefono_contacto }}</p>
+                                @if ($solicitud->urlMapa())
+                                    <a href="{{ $solicitud->urlMapa() }}" target="_blank" rel="noopener noreferrer" class="text-xs font-bold underline underline-offset-2 hover:text-marca">Ver ubicación en el mapa</a>
+                                @endif
                             </td>
 
                             <td class="px-4 py-3.5">

@@ -46,7 +46,7 @@ class SolicitudController extends Controller
 
                 $q->where(function ($q) use ($texto, $numero) {
                     $q->where('direccion', 'like', $texto)
-                        ->orWhereHas('vecino', fn ($v) => $v->where('name', 'like', $texto))
+                        ->orWhereHas('vecino', fn ($v) => $v->whereRaw("CONCAT_WS(' ', name, apellido) LIKE ?", [$texto]))
                         ->orWhereHas('barrio', fn ($b) => $b->where('nombre', 'like', $texto));
 
                     if ($numero > 0) {
