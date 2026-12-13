@@ -142,6 +142,16 @@ class EstadisticasTest extends TestCase
         $this->assertCount(6, $evolucion['labels']);
         $this->assertSame(1, array_sum($evolucion['valores']));
         $this->assertSame(1, end($evolucion['valores']));
+        $this->assertMatchesRegularExpression('/^[A-Z][a-z]{2} \d{4} a [A-Z][a-z]{2} \d{4}$/', $evolucion['rango']);
+    }
+
+    public function test_el_panel_aclara_el_rango_del_grafico_y_que_el_impacto_es_estimado(): void
+    {
+        $this->actingAs($this->admin)
+            ->get(route('admin.estadisticas', ['desde' => '2026-11-01', 'hasta' => '2026-11-30']))
+            ->assertOk()
+            ->assertSee('Jun 2026 a Nov 2026')
+            ->assertSee('Estimación orientativa');
     }
 
     // --- Acceso y filtro por HTTP -------------------------------------------
