@@ -71,6 +71,51 @@ class CambioEstadoSolicitudService
     }
 
     /**
+     * Cambia el recolector de un retiro en curso (p. ej. si se desactivó su cuenta).
+     * El estado sigue en_proceso; el cambio queda en el historial.
+     */
+    public function reasignar(SolicitudRetiro $solicitud, User $recolector, User $actor): SolicitudRetiro
+    {
+        if ((int) $recolector->rol_id !== Rol::RECOLECTOR || ! $recolector->activo) {
+            throw new TransicionInvalidaException('Solo se puede asignar a un recolector con la cuenta activa.');
+        }
+
+        [$actualizada, $anterior] = DB::transaction(function () use ($solicitud, $recolector, $actor) {
+            $s = SolicitudRetiro::query()->whereKey($solicitud->getKey())->lockForUpdate()->firstOrFail();
+
+            if ($s->estado !== EstadoSolicitud::EnProceso) {
+                throw new TransicionInvalidaException('Solo se puede reasignar un retiro en proceso.');
+            }
+
+            if ((int) $s->recolector_id === (int) $recolector->id) {
+                throw new TransicionInvalidaException("El retiro ya está asignado a {$recolector->name}.");
+            }
+
+            $anterior = $s->recolector;
+            $s->recolector_id = $recolector->id;
+            $s->save();
+            $s->setRelation('recolector', $recolector);
+
+            $s->historial()->create([
+                'user_id' => $actor->id,
+                'estado_anterior' => EstadoSolicitud::EnProceso->value,
+                'estado_nuevo' => EstadoSolicitud::EnProceso->value,
+                'comentario' => $anterior
+                    ? "Reasignada de {$anterior->name} a {$recolector->name}"
+                    : "Reasignada a {$recolector->name}",
+            ]);
+
+            return [$s, $anterior];
+        });
+
+        SolicitudCambioDeEstado::dispatch(
+            $actualizada, EstadoSolicitud::EnProceso, EstadoSolicitud::EnProceso, $actor, $anterior,
+        );
+
+        return $actualizada;
+    }
+
+    /**
      * en_proceso -> completada. Se carga el peso real de CADA material
      * de la solicitud y los materiales pasan a retirados.
      *

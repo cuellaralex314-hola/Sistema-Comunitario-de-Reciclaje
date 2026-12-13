@@ -90,6 +90,16 @@ class SolicitudController extends Controller
         return back()->with('status', "Solicitud #{$solicitud->id} asignada a {$recolector->name}.");
     }
 
+    public function reasignar(AsignarRecolectorRequest $request, SolicitudRetiro $solicitud): RedirectResponse
+    {
+        Gate::authorize('asignar', $solicitud);
+
+        $recolector = User::findOrFail($request->validated('recolector_id'));
+        $this->estados->reasignar($solicitud, $recolector, $request->user());
+
+        return back()->with('status', "Solicitud #{$solicitud->id} reasignada a {$recolector->name}.");
+    }
+
     public function rechazar(RechazarSolicitudRequest $request, SolicitudRetiro $solicitud): RedirectResponse
     {
         Gate::authorize('rechazar', $solicitud);

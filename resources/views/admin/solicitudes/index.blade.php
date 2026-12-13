@@ -178,12 +178,20 @@
                                 @if ($solicitud->recolector)
                                     <p class="mb-2 text-xs text-suave">
                                         <span class="font-medium text-tinta">Recolector:</span> {{ $solicitud->recolector->name }}
+                                        @unless ($solicitud->recolector->activo)
+                                            <span class="font-semibold text-red-700">(cuenta desactivada)</span>
+                                        @endunless
                                     </p>
                                 @endif
 
-                                @if ($solicitud->estado->value === 'pendiente')
+                                @php
+                                    $enCurso = $solicitud->estado->value === 'en_proceso';
+                                    // Para reasignar no se ofrece a quien ya lo tiene.
+                                    $candidatos = $enCurso ? $recolectores->where('id', '!=', $solicitud->recolector_id) : $recolectores;
+                                @endphp
+                                @if ($solicitud->estado->value === 'pendiente' || ($enCurso && $candidatos->isNotEmpty()))
                                     <form
-                                        action="{{ route('admin.solicitudes.asignar', $solicitud) }}"
+                                        action="{{ route($enCurso ? 'admin.solicitudes.reasignar' : 'admin.solicitudes.asignar', $solicitud) }}"
                                         method="POST"
                                         class="mb-2 flex flex-wrap items-center gap-2"
                                     >
@@ -197,7 +205,7 @@
                                             class="rounded-lg border-2 border-tinta bg-white py-1.5 text-sm font-semibold focus:border-marca focus:ring-lima"
                                         >
                                             <option value="">Elegí recolector</option>
-                                            @foreach ($recolectores as $rec)
+                                            @foreach ($candidatos as $rec)
                                                 <option value="{{ $rec->id }}">{{ $rec->name }}</option>
                                             @endforeach
                                         </select>
@@ -206,7 +214,7 @@
                                             type="submit"
                                             class="rounded-lg border-2 border-tinta bg-marca px-3 py-1.5 text-sm font-extrabold text-white hover:bg-marca-oscuro"
                                         >
-                                            Asignar
+                                            {{ $enCurso ? 'Reasignar' : 'Asignar' }}
                                         </button>
                                     </form>
                                 @endif
