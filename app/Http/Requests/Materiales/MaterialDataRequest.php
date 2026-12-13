@@ -36,11 +36,17 @@ abstract class MaterialDataRequest extends FormRequest
 
     public function rules(): array
     {
+        $material = $this->route('material');
+        $categoriaActual = $material instanceof Material ? $material->categoria_id : null;
+
         return [
             'category_id' => [
                 'required',
                 'integer',
-                Rule::exists('categorias_residuo', 'id')->where('activo', true),
+                // Activa, o la que la publicación ya tenía aunque después se haya desactivado.
+                Rule::exists('categorias_residuo', 'id')->where(fn ($q) => $q
+                    ->where('activo', true)
+                    ->when($categoriaActual, fn ($q, $id) => $q->orWhere('id', $id))),
             ],
             'descripcion' => ['required', 'string', 'max:255'],
             'quantity' => ['required', 'numeric', 'gt:0', 'max:999999.99', 'decimal:0,2'],

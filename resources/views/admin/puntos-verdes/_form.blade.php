@@ -18,11 +18,11 @@
     <div class="grid gap-5 md:grid-cols-2">
         <div>
             <label for="nombre" class="etiqueta">Nombre</label>
-            <input id="nombre" name="nombre" type="text" maxlength="100" required value="{{ old('nombre', $punto?->nombre) }}" class="campo">
+            <input id="nombre" name="nombre" type="text" maxlength="100" required value="{{ old('nombre', $punto?->nombre ?? $precarga['nombre'] ?? null) }}" class="campo">
         </div>
         <div>
             <label for="direccion" class="etiqueta">Dirección</label>
-            <input id="direccion" name="direccion" type="text" maxlength="150" required value="{{ old('direccion', $punto?->direccion) }}" class="campo">
+            <input id="direccion" name="direccion" type="text" maxlength="150" required value="{{ old('direccion', $punto?->direccion ?? $precarga['direccion'] ?? null) }}" class="campo">
         </div>
         <div>
             <label for="barrio_id" class="etiqueta">Barrio</label>
@@ -35,7 +35,7 @@
         </div>
         <div>
             <label for="horario" class="etiqueta">Horario</label>
-            <input id="horario" name="horario" type="text" maxlength="120" value="{{ old('horario', $punto?->horario) }}" class="campo">
+            <input id="horario" name="horario" type="text" maxlength="120" value="{{ old('horario', $punto?->horario ?? $precarga['horario'] ?? null) }}" class="campo">
         </div>
         <div>
             <label for="telefono" class="etiqueta">Teléfono</label>
@@ -75,7 +75,7 @@
             @foreach ($categorias as $categoria)
                 <label class="flex items-center gap-2 rounded-lg border-2 border-tinta px-3 py-2 text-sm text-tinta">
                     <input type="checkbox" name="categorias[]" value="{{ $categoria->id }}" @checked(in_array((string) $categoria->id, $selectedCategories, true)) class="rounded border-tinta text-marca-oscuro focus:ring-marca">
-                    <span>{{ $categoria->nombre }}</span>
+                    <span>{{ $categoria->nombre }}{{ $categoria->activo ? '' : ' (desactivada)' }}</span>
                 </label>
             @endforeach
         </div>

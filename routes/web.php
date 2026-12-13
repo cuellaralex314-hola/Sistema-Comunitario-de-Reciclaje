@@ -94,6 +94,7 @@ Route::middleware(['auth', 'rol:admin'])->prefix('admin')->name('admin.')->group
     Route::middleware('can:solicitudes.gestionar')->prefix('solicitudes')->name('solicitudes.')->group(function () {
         Route::get('/', [SolicitudController::class, 'index'])->name('index');
         Route::patch('/{solicitud}/asignar', [SolicitudController::class, 'asignar'])->name('asignar');
+        Route::patch('/{solicitud}/reasignar', [SolicitudController::class, 'reasignar'])->name('reasignar');
         Route::patch('/{solicitud}/rechazar', [SolicitudController::class, 'rechazar'])->name('rechazar');
     });
 
