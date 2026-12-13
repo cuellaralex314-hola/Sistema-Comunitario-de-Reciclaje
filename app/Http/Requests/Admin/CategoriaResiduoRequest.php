@@ -10,7 +10,8 @@ use Illuminate\Validation\Validator;
 
 /**
  * Datos de una categoría de la guía (alta y edición desde el panel admin).
- * El slug no se pide: se arma a partir del nombre.
+ * El slug no se pide: se arma a partir del nombre al crearla y después no cambia,
+ * porque los seeders y la guía ilustrada (GuiaIlustrada) buscan la categoría por él.
  */
 class CategoriaResiduoRequest extends FormRequest
 {
@@ -86,6 +87,12 @@ class CategoriaResiduoRequest extends FormRequest
     /** @return array<string, mixed> */
     public function datos(): array
     {
-        return [...$this->validated(), 'slug' => $this->slug()];
+        $datos = $this->validated();
+
+        if ($this->route('categoria') === null) {
+            $datos['slug'] = $this->slug();
+        }
+
+        return $datos;
     }
 }
