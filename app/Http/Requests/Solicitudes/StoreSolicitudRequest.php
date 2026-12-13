@@ -49,8 +49,8 @@ class StoreSolicitudRequest extends FormRequest
             'telefono_contacto' => ['required', 'string', 'max:30', 'regex:/^[0-9 +()\-]{6,30}$/'],
             'fecha_preferida' => ['required', 'date', 'after_or_equal:today', 'before_or_equal:+60 days'],
             'franja_horaria' => ['required', Rule::in(['mañana', 'tarde'])],
-            'latitud' => ['nullable', 'numeric', 'between:-90,90'],
-            'longitud' => ['nullable', 'numeric', 'between:-180,180'],
+            'latitud' => ['nullable', 'required_with:longitud', 'numeric', 'between:-90,90'],
+            'longitud' => ['nullable', 'required_with:latitud', 'numeric', 'between:-180,180'],
             'observaciones' => ['nullable', 'string', 'max:255'],
         ];
     }

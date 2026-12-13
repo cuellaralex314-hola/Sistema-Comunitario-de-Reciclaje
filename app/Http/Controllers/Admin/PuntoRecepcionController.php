@@ -51,12 +51,20 @@ class PuntoRecepcionController extends Controller
     {
         $datos = $request->validated();
         $categoriaIds = $datos['categorias'];
-        unset($datos['categorias']);
+        $sugerenciaId = $datos['sugerencia_id'] ?? null;
+        unset($datos['categorias'], $datos['sugerencia_id']);
         $datos['activo'] = true;
 
-        DB::transaction(function () use ($datos, $categoriaIds): void {
+        DB::transaction(function () use ($datos, $categoriaIds, $sugerenciaId): void {
             $punto = PuntoRecepcion::create($datos);
             $punto->categorias()->sync($categoriaIds);
+
+            // La sugerencia ya se convirtió en un punto: sale de las pendientes.
+            if ($sugerenciaId) {
+                SugerenciaPunto::findOrFail($sugerenciaId)
+                    ->forceFill(['estado' => SugerenciaPunto::REVISADA, 'revisada_at' => now()])
+                    ->save();
+            }
         });
 
         return redirect()

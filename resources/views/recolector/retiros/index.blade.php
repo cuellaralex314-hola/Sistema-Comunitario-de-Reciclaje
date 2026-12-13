@@ -55,6 +55,10 @@
                 </a>
             </div>
 
+            @if ($retiro->urlMapa())
+                <a href="{{ $retiro->urlMapa() }}" target="_blank" rel="noopener noreferrer" class="mt-3 inline-block text-sm font-extrabold underline underline-offset-4 hover:text-marca">Ver ubicación en el mapa</a>
+            @endif
+
             @if ($retiro->observaciones)
                 <p class="mt-3 rounded-xl border-2 border-dashed border-tinta/30 p-3 text-sm text-suave">{{ $retiro->observaciones }}</p>
             @endif
@@ -69,7 +73,7 @@
                             <label class="flex flex-wrap items-center gap-3">
                                 <span class="min-w-0 flex-1 font-semibold">{{ $material->categoria->nombre }}: <span class="font-normal text-suave">{{ $material->descripcion }}</span></span>
                                 <span class="flex items-center gap-2">
-                                    <input type="number" name="pesos[{{ $material->id }}]" step="0.01" min="0" required
+                                    <input type="text" inputmode="decimal" name="pesos[{{ $material->id }}]" required placeholder="Ej. 2,5"
                                         value="{{ old('pesos.'.$material->id) }}"
                                         class="campo w-32 text-right" aria-label="Kg de {{ $material->descripcion }}">
                                     <span class="font-bold">kg</span>

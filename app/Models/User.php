@@ -11,6 +11,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 // rol_id y activo NO son asignables en masa (T35): solo los cambia el sistema
 // o un administrador, asignándolos uno por uno.
@@ -93,6 +95,24 @@ class User extends Authenticatable
     public function sugerenciasPunto(): HasMany
     {
         return $this->hasMany(SugerenciaPunto::class, 'user_id');
+    }
+
+    /**
+     * Cambia la contraseña y cierra las demás sesiones de la cuenta, también
+     * las de «Recordarme»: quien conocía la anterior queda afuera.
+     */
+    public function cambiarContrasena(string $nueva, ?string $sesionActual = null): void
+    {
+        $this->password = $nueva; // el cast 'hashed' la cifra
+        $this->setRememberToken(Str::random(60));
+        $this->save();
+
+        if (config('session.driver') === 'database') {
+            DB::table(config('session.table'))
+                ->where('user_id', $this->id)
+                ->when($sesionActual, fn ($q, $id) => $q->where('id', '!=', $id))
+                ->delete();
+        }
     }
 
     public function tienePermiso(string $clave): bool

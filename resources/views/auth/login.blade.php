@@ -45,6 +45,10 @@
         </form>
 
         <p class="mt-6 text-center text-sm font-medium text-suave">
+            ¿Olvidaste tu contraseña? Pedile al administrador que te la restablezca.
+        </p>
+
+        <p class="mt-3 text-center text-sm font-medium text-suave">
             ¿No tenés cuenta?
             <a href="{{ route('register') }}" class="font-extrabold text-tinta underline underline-offset-4 hover:text-marca">Registrate acá</a>
         </p>

@@ -11,6 +11,7 @@ use App\Http\Controllers\Admin\UsuarioController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegistroController;
 use App\Http\Controllers\CategoriaResiduoController;
+use App\Http\Controllers\CuentaController;
 use App\Http\Controllers\InicioController;
 use App\Http\Controllers\MaterialController;
 use App\Http\Controllers\NotificacionController;
@@ -38,6 +39,12 @@ Route::middleware('auth')->group(function () {
     Route::get('/notificaciones/{id}/abrir', [NotificacionController::class, 'abrir'])->name('notificaciones.abrir');
     Route::post('/notificaciones/leer-todas', [NotificacionController::class, 'leerTodas'])->name('notificaciones.leer-todas');
     Route::post('/logout', [LoginController::class, 'destroy'])->name('logout');
+
+    // Mi cuenta: cambiar la propia contraseña (todos los roles).
+    Route::get('/cuenta', [CuentaController::class, 'edit'])->name('cuenta.edit');
+    Route::put('/cuenta/contrasena', [CuentaController::class, 'actualizarContrasena'])
+        ->middleware('throttle:10,1')
+        ->name('cuenta.password');
 
     Route::get('/vecino', InicioVecinoController::class)->name('vecino.inicio');
 
@@ -88,6 +95,7 @@ Route::middleware(['auth', 'rol:admin'])->prefix('admin')->name('admin.')->group
     Route::middleware('can:usuarios.gestionar')->prefix('usuarios')->name('usuarios.')->group(function () {
         Route::get('/', [UsuarioController::class, 'index'])->name('index');
         Route::patch('/{usuario}/rol', [UsuarioController::class, 'actualizarRol'])->name('rol');
+        Route::patch('/{usuario}/contrasena', [UsuarioController::class, 'restablecerContrasena'])->name('contrasena');
         Route::patch('/{usuario}/estado', [UsuarioController::class, 'cambiarEstado'])->name('estado');
     });
 

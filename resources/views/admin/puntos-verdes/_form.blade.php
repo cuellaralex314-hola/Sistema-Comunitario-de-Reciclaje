@@ -3,6 +3,9 @@
     @if ($method !== 'POST')
         @method($method)
     @endif
+    @if ($sugerencia ?? null)
+        <input type="hidden" name="sugerencia_id" value="{{ $sugerencia->id }}">
+    @endif
 
     @if ($errors->any())
         <div class="rounded-xl border-2 border-tinta bg-red-200 p-4 text-sm font-semibold" role="alert">
